@@ -1,0 +1,52 @@
+[
+  {
+    "id": "Q01",
+    "query": "What does the WHO guideline recommend for opioid agonist maintenance with methadone or buprenorphine?",
+    "relevant_source_keys": ["who_mhgap_2023"]
+  },
+  {
+    "id": "Q02",
+    "query": "Which treatments are recommended for alcohol withdrawal and alcohol dependence?",
+    "relevant_source_keys": ["who_mhgap_2023"]
+  },
+  {
+    "id": "Q03",
+    "query": "Do combined pharmacological and psychosocial interventions improve outcomes for alcohol use disorder?",
+    "relevant_source_keys": ["cochrane_cd015673_2025"]
+  },
+  {
+    "id": "Q04",
+    "query": "How long should drug addiction treatment last for a patient to have a meaningful chance of improvement?",
+    "relevant_source_keys": ["nida_podat_3rd_2018"]
+  },
+  {
+    "id": "Q05",
+    "query": "What behavioral treatments, including contingency management, are used for stimulant addiction?",
+    "relevant_source_keys": ["nida_podat_3rd_2018"]
+  },
+  {
+    "id": "Q06",
+    "query": "What psychosocial approaches are described for cannabis use disorder and cannabis dependence?",
+    "relevant_source_keys": ["who_mhgap_2023"]
+  },
+  {
+    "id": "Q07",
+    "query": "What does the Cochrane review report about adding psychosocial care to medication for alcohol dependence?",
+    "relevant_source_keys": ["cochrane_cd015673_2025"]
+  },
+  {
+    "id": "Q08",
+    "query": "Why is treatment retention and ongoing care important in recovery from drug addiction?",
+    "relevant_source_keys": ["nida_podat_3rd_2018"]
+  },
+  {
+    "id": "Q09",
+    "query": "Which opioid treatment approaches can reduce overdose risk and other harms?",
+    "relevant_source_keys": ["who_mhgap_2023"]
+  },
+  {
+    "id": "Q10",
+    "query": "How do medications and structured psychological therapy compare for alcohol use disorder?",
+    "relevant_source_keys": ["cochrane_cd015673_2025"]
+  }
+]

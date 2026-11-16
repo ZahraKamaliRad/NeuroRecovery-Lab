@@ -1,0 +1,275 @@
+/**
+ * MindEvidence Lab - Main Application Layout
+ * 3-Column Responsive Research Workspace with Drawer Overlays.
+ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: var(--font-family-sans);
+  font-size: 16px;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+/* 1. Global Header */
+.app-header {
+  height: 64px;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-4);
+  z-index: 20;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 280px;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-primary);
+  color: var(--text-on-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.brand-title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.version-tag {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  background-color: var(--bg-surface-alt);
+  color: var(--text-tertiary);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-light);
+}
+
+.brand-subtitle {
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.header-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 280px;
+  justify-content: flex-end;
+}
+
+/* 2. Mobile Nav Bar (Hidden on desktop) */
+.mobile-nav-bar {
+  display: none;
+  height: 44px;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-light);
+  padding: 0 var(--space-2);
+  align-items: center;
+  justify-content: space-around;
+  z-index: 15;
+}
+
+.mobile-nav-btn {
+  background: none;
+  border: none;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-tertiary);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.mobile-nav-btn.active {
+  color: var(--color-primary);
+  background-color: var(--color-primary-light);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* 3. Three-Column Workspace Layout */
+.workspace-layout {
+  display: grid;
+  grid-template-columns: 310px 1fr 390px;
+  height: calc(100vh - 64px);
+  width: 100vw;
+  background-color: var(--bg-app);
+  overflow: hidden;
+}
+
+.workspace-column {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-surface);
+  border-right: 1px solid var(--border-light);
+  overflow: hidden;
+  position: relative;
+}
+
+.workspace-column:last-child {
+  border-right: none;
+}
+
+.col-patients {
+  background-color: var(--bg-surface);
+}
+
+.col-chat {
+  background-color: var(--bg-surface-subtle);
+}
+
+.col-evidence {
+  background-color: var(--bg-surface);
+}
+
+/* Panel Containers */
+.column-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border-light);
+  background-color: var(--bg-surface);
+  flex-shrink: 0;
+}
+
+.panel-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.panel-title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.panel-caption {
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+  margin-bottom: var(--space-3);
+}
+
+.panel-scroll-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--space-3);
+  scroll-behavior: smooth;
+}
+
+/* 4. Responsive Breakpoints */
+@media (max-width: 1200px) {
+  .workspace-layout {
+    grid-template-columns: 280px 1fr 340px;
+  }
+}
+
+@media (max-width: 992px) {
+  .mobile-nav-bar {
+    display: flex;
+  }
+
+  .workspace-layout {
+    display: block;
+    height: calc(100vh - 108px);
+    position: relative;
+  }
+
+  .workspace-column {
+    display: none;
+    width: 100%;
+    height: 100%;
+    border-right: none;
+  }
+
+  .workspace-column.mobile-visible {
+    display: flex;
+  }
+
+  .header-left {
+    min-width: auto;
+  }
+
+  .header-right {
+    min-width: auto;
+  }
+
+  .brand-subtitle {
+    display: none;
+  }
+
+  .demo-tools-wrap {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    padding: 0 var(--space-2);
+  }
+
+  .mode-label {
+    display: none;
+  }
+
+  .mode-selector-btn {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--font-size-xs);
+  }
+
+  .google-signin-btn .btn-text {
+    display: none;
+  }
+}
