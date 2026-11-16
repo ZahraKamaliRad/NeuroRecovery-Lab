@@ -7,18 +7,26 @@ MindEvidence Lab is an educational research assistant for psychology students. I
 ### Prerequisites
 
 - Docker Desktop with Docker Compose v2
-- Git
 - Internet access for the first image build, Python packages, and embedding model download
 
-### 1. Configure environment
+### 1. Clone the repository and configure the environment
 
-From the repository directory, create your private environment file:
+```sh
+git clone https://github.com/ZahraKamaliRad/MindEvidence-Lab.git
+cd MindEvidence-Lab
+```
+
+Create a local environment file from the example. Use the command for your shell:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Edit `.env` and set a unique `POSTGRES_PASSWORD` and `SESSION_SECRET_KEY`. Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for Google sign-in, and `AVALAI_API_KEY` for generated answers. Keep actual secrets in `.env`; never commit that file. The UI and API can start without Google or answer-provider credentials, but those features will be unavailable.
+```sh
+cp .env.example .env
+```
+
+Edit `.env` and set a unique `POSTGRES_PASSWORD` and `SESSION_SECRET_KEY`. Add your own `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for Google sign-in, and `AVALAI_API_KEY` for generated answers. These credentials are optional for starting the UI and API, but their corresponding features will be unavailable until configured. Keep real secrets in `.env`; never commit or share that file.
 
 For Google OAuth, configure this exact authorized redirect URI in your Google OAuth client:
 
@@ -28,11 +36,11 @@ http://127.0.0.1:8000/api/auth/callback
 
 ### 2. Add the research corpus
 
-Place the three source PDFs in `data/papers/` (see [data/papers/README.md](data/papers/README.md)). The PDFs are intentionally not tracked by Git. Make sure you have the right to use the copies you provide. The API image build expects this directory to exist.
+Place the three source PDFs in `data/papers/` (see [data/papers/README.md](data/papers/README.md)). The PDFs are intentionally not tracked by Git. Obtain them from an authorized source and check their terms before use. The API image build expects this directory to exist.
 
 ### 3. Build and start the application
 
-```powershell
+```sh
 docker compose up --build -d
 docker compose ps
 ```
@@ -45,15 +53,15 @@ Wait until the `postgres` and `api` services show `healthy`, and `frontend` show
 
 Compose applies database migrations before starting the API. To see startup diagnostics:
 
-```powershell
+```sh
 docker compose logs -f api
 ```
 
 ### 4. Ingest documents and create embeddings
 
-In a second PowerShell window, from the repository directory, run:
+In a second terminal window, from the repository directory, run:
 
-```powershell
+```sh
 docker compose exec api python -m backend.retrieval_cli embed
 ```
 
@@ -61,7 +69,7 @@ Wait for `Ingestion status: completed`. The health response should then report `
 
 ### Stop or reset
 
-```powershell
+```sh
 docker compose down
 ```
 
@@ -76,7 +84,7 @@ This preserves the PostgreSQL volume. To delete the local database and its inges
 
 To run automated backend tests from a Python environment with project dependencies installed:
 
-```powershell
+```sh
 python -m unittest discover -s backend/tests -v
 ```
 
