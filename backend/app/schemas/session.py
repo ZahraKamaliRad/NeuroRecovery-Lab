@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Consultation Session Pydantic v2 Schemas (Batch 03)
+NeuroRecovery Lab - Consultation Session Pydantic v2 Schemas (Batch 03)
 """
 
 from datetime import datetime

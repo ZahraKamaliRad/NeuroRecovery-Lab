@@ -1,5 +1,5 @@
 /**
- * MindEvidence Lab - Activity & Audit Timeline View
+ * NeuroRecovery Lab - Activity & Audit Timeline View
  * Tracks retrieval events, vector queries, prompt dispatches, and LLM synthesis.
  */
 

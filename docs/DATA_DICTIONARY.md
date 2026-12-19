@@ -1,4 +1,4 @@
-# MindEvidence Lab: Data Dictionary (Batch 02)
+# NeuroRecovery Lab: Data Dictionary (Batch 02)
 
 **Schema:** `patient_data`  
 **Purpose:** Dedicated relational data model for 10 synthetic adult patient cases used exclusively for addiction-treatment research education.  

@@ -162,6 +162,54 @@ class TestLangGraphWorkflow(unittest.TestCase):
         self.assertIn("No retrieved research passages", result.research_answer)
         self.assertEqual(provider.calls, 0)
 
+    def test_both_mode_returns_separate_general_and_research_answers(self):
+        payload = research_payload()
+        payload["general_knowledge_answer"] = "General background on treatment retention."
+        payload["claims"].append({
+            "text": "General background on staying engaged in treatment.",
+            "basis": "general_knowledge", "citation_ids": [], "support_status": "not_corpus_verified",
+        })
+        provider = FakeProvider(payload)
+        request = WorkflowRequest(query="What does research say about treatment retention?", mode="both")
+        with patch("backend.app.services.workflow_service.search_research_chunks", return_value=make_retrieval()):
+            result = run_workflow(None, request, provider=provider)
+        self.assertEqual(result.status, WorkflowStatus.COMPLETE)
+        self.assertEqual(result.source_mode.value, "both")
+        self.assertTrue(result.retrieval_used)
+        self.assertTrue(result.general_knowledge_answer)
+        self.assertTrue(result.research_answer)
+        self.assertEqual(result.claims[0].citation_ids, ["CIT-chunk-1"])
+        self.assertEqual(result.claims[1].citation_ids, [])
+        self.assertIn("distinct general_knowledge_answer", provider.last_prompt[0])
+
+    def test_both_mode_keeps_general_answer_when_no_evidence_meets_threshold(self):
+        provider = FakeProvider({"general_knowledge_answer": "General background on treatment retention."})
+        request = WorkflowRequest(query="What does research say about treatment retention?", mode="both")
+        with patch("backend.app.services.workflow_service.search_research_chunks", return_value=make_retrieval(scores=(0.1,))):
+            result = run_workflow(None, request, provider=provider)
+        self.assertEqual(result.status, WorkflowStatus.COMPLETE)
+        self.assertTrue(result.retrieval_used)
+        self.assertFalse(result.research_evidence)
+        self.assertEqual(result.evidence_coverage.value, "none")
+        self.assertIn("No retrieved research passages", result.research_answer)
+        self.assertTrue(result.general_knowledge_answer)
+        self.assertEqual(provider.calls, 1)
+
+    def test_rag_mode_excludes_general_knowledge_output(self):
+        payload = research_payload()
+        payload["general_knowledge_answer"] = "Unverified general information."
+        payload["claims"].append({
+            "text": "Unverified general information.", "basis": "general_knowledge",
+            "citation_ids": [], "support_status": "not_corpus_verified",
+        })
+        request = WorkflowRequest(query="What does research say about treatment retention?", mode="rag")
+        with patch("backend.app.services.workflow_service.search_research_chunks", return_value=make_retrieval()):
+            result = run_workflow(None, request, provider=FakeProvider(payload))
+        self.assertEqual(result.status, WorkflowStatus.COMPLETE)
+        self.assertTrue(result.research_answer)
+        self.assertIsNone(result.general_knowledge_answer)
+        self.assertEqual([claim.basis for claim in result.claims], ["published_research"])
+
     def test_general_knowledge_mode_never_uses_retrieved_evidence(self):
         provider = FakeProvider({
             "general_knowledge_answer": "A general educational overview, without corpus sources.",

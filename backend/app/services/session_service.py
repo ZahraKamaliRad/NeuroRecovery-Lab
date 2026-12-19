@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Session Service & Ownership Enforcement (Batch 04)
+NeuroRecovery Lab - Session Service & Ownership Enforcement (Batch 04)
 Enforces multi-tenant ownership: students and researchers can only access,
 list, inspect, and modify their own consultation sessions.
 """

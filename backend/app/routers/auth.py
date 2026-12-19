@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Google Authentication Router (Batch 04)
+NeuroRecovery Lab - Google Authentication Router (Batch 04)
 Implements:
 - GET  /api/auth/login
 - GET  /api/auth/callback

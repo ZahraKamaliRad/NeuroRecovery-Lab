@@ -1,5 +1,5 @@
 -- ============================================================================
--- MindEvidence Lab - PostgreSQL Migration 002
+-- NeuroRecovery Lab - PostgreSQL Migration 002
 -- Description: Create indexes, constraints, and pedagogical views
 -- ============================================================================
 

@@ -332,7 +332,7 @@ def _build_graph(db: Session, provider: LLMProvider | None = None):
             }
         patient_needed = state.patient_facts_needed and state.patient_facts is not None
         source_mode = (
-            WorkflowSourceMode.BOTH if patient_needed and use_retrieval
+            WorkflowSourceMode.BOTH if use_retrieval and (patient_needed or state.mode == WorkflowMode.BOTH)
             else WorkflowSourceMode.PATIENT_HISTORY if patient_needed
             else WorkflowSourceMode.RESEARCH if use_retrieval
             else WorkflowSourceMode.GENERAL_KNOWLEDGE if state.question_type == WorkflowQuestionType.RESEARCH_QUESTION or state.mode == WorkflowMode.GENERAL_KNOWLEDGE
@@ -529,6 +529,12 @@ def _build_graph(db: Session, provider: LLMProvider | None = None):
         unsupported = list(state.unsupported_claims)
         invalid_ids: set[str] = set()
         for claim in state.claims:
+            if state.mode == WorkflowMode.RAG and claim.basis == "general_knowledge":
+                unsupported.append(claim.text)
+                continue
+            if state.mode == WorkflowMode.GENERAL_KNOWLEDGE and claim.basis == "published_research":
+                unsupported.append(claim.text)
+                continue
             if claim.basis == "published_research":
                 allowed = allowed_research
                 status = claim.support_status
@@ -594,6 +600,7 @@ def _build_graph(db: Session, provider: LLMProvider | None = None):
             # reconstructed from claims whose citation IDs passed validation.
             "patient_history_answer": patient_answer,
             "research_answer": research_answer,
+            "general_knowledge_answer": None if state.mode == WorkflowMode.RAG else state.general_knowledge_answer,
             "claims": claims,
             "unsupported_claims": list(dict.fromkeys(unsupported)),
             "conflicting_evidence": conflicts,

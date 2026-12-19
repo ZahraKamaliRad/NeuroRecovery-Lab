@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Seed Loader Service (Batch 03)
+NeuroRecovery Lab - Seed Loader Service (Batch 03)
 Ensures the 10 synthetic patient records and authorized papers are seeded
 in any active database (PostgreSQL or local dev SQLite).
 """

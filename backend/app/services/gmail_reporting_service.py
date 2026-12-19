@@ -135,9 +135,9 @@ def _refresh_access_token(db: Session, consent: GmailReportConsent) -> str:
 def _summary_message(recipient: str, summary: dict[str, Any]) -> str:
     message = EmailMessage()
     message["To"] = recipient
-    message["Subject"] = "MindEvidence Lab activity summary"
+    message["Subject"] = "NeuroRecovery Lab activity summary"
     message.set_content(
-        "Your requested MindEvidence Lab session activity summary:\n\n"
+        "Your requested NeuroRecovery Lab session activity summary:\n\n"
         f"Questions submitted: {summary['questions']}\n"
         f"Research retrievals: {summary['retrievals']}\n"
         f"Completed workflows: {summary['completed']}\n"

@@ -11,7 +11,7 @@ flowchart LR
   Ingest[PDF ingestion CLI<br/>PDF text + chunking + embeddings] -->|chunks and vectors| Retrieval
   PDFs[WHO mhGAP, NIDA, Cochrane PDFs] --> Ingest
   Retrieval --> Graph
-  Graph --> DeepSeek[DeepSeek via AvalAI<br/>server-to-server]
+  Graph --> DeepSeek[DeepSeek via GapGPT or AvalAI<br/>server-to-server]
   Graph --> API
   API --> Browser
   Audit --> Cases

@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Patient Pydantic v2 Schemas (Batch 03)
+NeuroRecovery Lab - Patient Pydantic v2 Schemas (Batch 03)
 Structured request and response models for patients, dossiers, and timelines.
 """
 

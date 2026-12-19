@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Research Papers Router (Batch 03)
+NeuroRecovery Lab - Research Papers Router (Batch 03)
 """
 
 from typing import List

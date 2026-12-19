@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Authentication Dependencies (Batch 04)
+NeuroRecovery Lab - Authentication Dependencies (Batch 04)
 FastAPI dependency injection utilities for extracting and verifying the authenticated user.
 """
 

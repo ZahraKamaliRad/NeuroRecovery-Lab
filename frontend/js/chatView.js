@@ -6,6 +6,7 @@ import { apiClient } from "./apiClient.js";
 export class ChatView {
   constructor() {
     this.messagesContainer = document.getElementById("chat-messages");
+    this.conversationScroll = document.getElementById("conversation-scroll") || this.messagesContainer;
     this.form = document.getElementById("chat-form");
     this.input = document.getElementById("chat-input");
     this.sendBtn = document.getElementById("chat-send-btn");
@@ -15,6 +16,7 @@ export class ChatView {
     this.topKSelect = document.getElementById("retrieval-top-k");
     this.topicSelect = document.getElementById("retrieval-topic");
     this.modeSelect = document.getElementById("answer-mode");
+    this.modeButtons = Array.from(document.querySelectorAll(".answer-mode-options .mode-selector-btn"));
     this.syntheticContextToggle = document.getElementById("include-synthetic-context");
     this.bindEvents();
     this.render();
@@ -32,6 +34,10 @@ export class ChatView {
       }
     });
     this.modeSelect?.addEventListener("change", () => store.setSourceMode(this.modeSelect.value));
+    this.modeButtons.forEach((button) => {
+      button.addEventListener("click", () => store.setSourceMode(button.dataset.mode));
+    });
+    store.subscribe("modeChanged", (mode) => this.renderMode(mode));
     store.subscribe("chatUpdated", () => this.renderMessages());
     store.subscribe("patientChanged", () => {
       this.renderHeader();
@@ -51,6 +57,31 @@ export class ChatView {
     const element = document.createElement("div");
     element.textContent = value == null ? "" : String(value);
     return element.innerHTML;
+  }
+
+  renderMode(mode) {
+    if (this.modeSelect) this.modeSelect.value = mode;
+    this.modeButtons.forEach((button) => {
+      const active = button.dataset.mode === mode;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  citationButton(id, sources = []) {
+    const index = sources.findIndex((source) => source.citation_id === id);
+    const label = index === -1 ? id : `${sources[index].fact_type === "synthetic_patient_fact" ? "Case fact" : "Source"} ${index + 1}`;
+    const safeId = this.escapeHtml(id).replaceAll('"', '&quot;');
+    return `<button type="button" class="answer-citation" data-citation-id="${safeId}" title="${safeId}" aria-label="Inspect citation ${safeId}">${this.escapeHtml(label)}</button>`;
+  }
+
+  renderCitedText(text, sources) {
+    return String(text).split(/\[((?:CIT|PAT)-[A-Za-z0-9-]+)\]/g).map((part, index) => {
+      if (index % 2 === 0) return this.escapeHtml(part);
+      return sources.some((source) => source.citation_id === part)
+        ? this.citationButton(part, sources)
+        : this.escapeHtml(`[${part}]`);
+    }).join("");
   }
 
   renderHeader() {
@@ -90,23 +121,24 @@ export class ChatView {
     if (message.workflow) return this.renderWorkflowAnswer(message.workflow);
     const answer = message.answer;
     if (!answer) return `<div class="retrieval-status-message retrieval-status-error">${this.escapeHtml(message.text)}</div>`;
+    const sources = answer.sources || [];
     const section = (title, text, className) => text ? `
-      <section class="answer-section ${className}"><h4>${title}</h4><p>${this.escapeHtml(text)}</p></section>` : "";
+      <section class="answer-section ${className}"><h4>${title}</h4><p dir="auto">${this.renderCitedText(text, sources)}</p></section>` : "";
     const claims = (answer.claims || []).map((claim) => `
       <li class="answer-claim ${this.escapeHtml(claim.evidence_status)}">
-        <span>${this.escapeHtml(claim.text)}</span>
+        <span class="claim-text" dir="auto">${this.escapeHtml(claim.text)}</span>
         <span class="claim-basis">${this.escapeHtml(claim.basis.replaceAll("_", " "))} · ${this.escapeHtml(claim.evidence_status.replaceAll("_", " "))}</span>
-        ${(claim.citation_ids || []).map((id) => `<button type="button" class="answer-citation" data-citation-id="${this.escapeHtml(id)}">${this.escapeHtml(id)}</button>`).join("")}
+        ${(claim.citation_ids || []).map((id) => this.citationButton(id, sources)).join("")}
       </li>`).join("");
     const conflicts = (answer.conflicting_evidence || []).map((item) => `
-      <li>${this.escapeHtml(item.description)} ${(item.citation_ids || []).map((id) => `<button type="button" class="answer-citation" data-citation-id="${this.escapeHtml(id)}">${this.escapeHtml(id)}</button>`).join("")}</li>`).join("");
+      <li>${this.escapeHtml(item.description)} ${(item.citation_ids || []).map((id) => this.citationButton(id, sources)).join("")}</li>`).join("");
     const unsupported = (answer.unsupported_claims || []).map((item) => `<li>${this.escapeHtml(item)}</li>`).join("");
     return `
       <div class="educational-answer">
         ${section("General Knowledge · not verified against this corpus", answer.general_knowledge_answer, "general-answer")}
         ${section("Research Evidence · retrieved sources", answer.research_evidence_answer, "research-answer")}
         ${answer.limitation ? `<p class="answer-limitation">${this.escapeHtml(answer.limitation)}</p>` : ""}
-        ${claims ? `<section class="answer-claims"><h4>Claims and source links</h4><ul>${claims}</ul></section>` : ""}
+        ${claims ? `<details class="answer-claims"><summary>Claims and source links (${answer.claims.length})</summary><ul>${claims}</ul></details>` : ""}
         ${unsupported ? `<section class="unsupported-claims"><h4>Not supported by the retrieved passages</h4><ul>${unsupported}</ul></section>` : ""}
         ${conflicts ? `<section class="conflicting-evidence"><h4>Conflicting evidence</h4><ul>${conflicts}</ul></section>` : ""}
         ${answer.urgent_escalation_message ? `<p class="urgent-escalation" role="alert">${this.escapeHtml(answer.urgent_escalation_message)}</p>` : ""}
@@ -116,16 +148,17 @@ export class ChatView {
   }
 
   renderWorkflowAnswer(workflow) {
+    const sources = workflow.citations || [];
     const section = (title, text, className) => text ? `
-      <section class="answer-section ${className}"><h4>${title}</h4><p>${this.escapeHtml(text)}</p></section>` : "";
+      <section class="answer-section ${className}"><h4>${title}</h4><p dir="auto">${this.renderCitedText(text, sources)}</p></section>` : "";
     const claims = (workflow.claims || []).map((claim) => `
       <li class="answer-claim ${this.escapeHtml(claim.support_status)}">
-        <span>${this.escapeHtml(claim.text)}</span>
+        <span class="claim-text" dir="auto">${this.escapeHtml(claim.text)}</span>
         <span class="claim-basis">${this.escapeHtml(claim.basis.replaceAll("_", " "))} · ${this.escapeHtml(claim.support_status.replaceAll("_", " "))}</span>
-        ${(claim.citation_ids || []).map((id) => `<button type="button" class="answer-citation" data-citation-id="${this.escapeHtml(id)}">${this.escapeHtml(id)}</button>`).join("")}
+        ${(claim.citation_ids || []).map((id) => this.citationButton(id, sources)).join("")}
       </li>`).join("");
     const conflicts = (workflow.conflicting_evidence || []).map((item) => `
-      <li>${this.escapeHtml(item.description)} ${(item.citation_ids || []).map((id) => `<button type="button" class="answer-citation" data-citation-id="${this.escapeHtml(id)}">${this.escapeHtml(id)}</button>`).join("")}</li>`).join("");
+      <li>${this.escapeHtml(item.description)} ${(item.citation_ids || []).map((id) => this.citationButton(id, sources)).join("")}</li>`).join("");
     const unsupported = (workflow.unsupported_claims || []).map((item) => `<li>${this.escapeHtml(item)}</li>`).join("");
     const trace = (workflow.trace || []).map((event) => `
       <li><strong>${this.escapeHtml(event.node.replaceAll("_", " "))}</strong>
@@ -138,7 +171,7 @@ export class ChatView {
     const status = workflow.status === "complete" ? "Workflow complete" : `Workflow ${workflow.status.replaceAll("_", " ")}`;
     return `
       <div class="educational-answer workflow-answer">
-        <div class="workflow-summary"><strong>${this.escapeHtml(status)}</strong>
+        <div class="workflow-summary" data-status="${this.escapeHtml(workflow.status)}"><strong>${this.escapeHtml(status)}</strong>
           <span>${this.escapeHtml(workflow.question_type || "unclassified").replaceAll("_", " ")}</span>
           <span>${this.escapeHtml(workflow.source_mode.replaceAll("_", " "))}</span>
           <span>${this.escapeHtml(retrievalLabel)}</span></div>
@@ -149,7 +182,7 @@ export class ChatView {
         ${workflow.evidence_assessment ? `<p class="workflow-evidence-assessment">${this.escapeHtml(workflow.evidence_assessment)}</p>` : ""}
         ${workflow.limitation ? `<p class="answer-limitation">${this.escapeHtml(workflow.limitation)}</p>` : ""}
         ${workflow.error_message ? `<p class="retrieval-status-message retrieval-status-error">${this.escapeHtml(workflow.error_message)}</p>` : ""}
-        ${claims ? `<section class="answer-claims"><h4>Claims and source links</h4><ul>${claims}</ul></section>` : ""}
+        ${claims ? `<details class="answer-claims"><summary>Claims and source links (${workflow.claims.length})</summary><ul>${claims}</ul></details>` : ""}
         ${unsupported ? `<section class="unsupported-claims"><h4>Claims without verified support</h4><ul>${unsupported}</ul></section>` : ""}
         ${conflicts ? `<section class="conflicting-evidence"><h4>Conflicting evidence</h4><ul>${conflicts}</ul></section>` : ""}
         ${workflow.urgent_escalation_message ? `<p class="urgent-escalation" role="alert">${this.escapeHtml(workflow.urgent_escalation_message)}</p>` : ""}
@@ -166,10 +199,21 @@ export class ChatView {
       const patient = store.getSelectedPatient();
       this.messagesContainer.innerHTML = `
         <div class="chat-empty-state" role="status">
-          <div class="empty-state-icon-wrap"><span aria-hidden="true">⌕</span></div>
+          <div class="empty-state-icon-wrap" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5M7 10h6M10 7v6"/></svg></div>
           <h3>${patient ? `Educational question · ${this.escapeHtml(patient.id)}` : "Ask an educational research question"}</h3>
-          <p class="empty-description">Choose General Knowledge, RAG, or Both. In RAG modes the exact retrieved passages appear in Evidence Inspector before the answer request is sent.</p>
+          <p class="empty-description">Compare model knowledge with published research using a question or a fictional teaching case.</p>
+          <ol class="getting-started-steps">
+            <li><strong>Choose a mode.</strong> RAG searches the research corpus, General Knowledge uses the model, and Both compares the two.</li>
+            <li><strong>Ask a question.</strong> Enable the synthetic case checkbox if you want to include the selected case.</li>
+            <li><strong>Inspect the evidence.</strong> Open a numbered source in the answer and expand the execution trace to see how it was produced.</li>
+          </ol>
+          <button type="button" class="prompt-chip example-question" id="example-question-btn">Try a question about treatment retention <span aria-hidden="true">↗</span></button>
         </div>`;
+      document.getElementById("example-question-btn")?.addEventListener("click", () => {
+        this.input.value = "What does research say about treatment retention in addiction treatment?";
+        this.input.focus();
+      });
+      this.conversationScroll.scrollTop = 0;
       return;
     }
     this.messagesContainer.innerHTML = messages.map((message) => {
@@ -177,9 +221,9 @@ export class ChatView {
       const modeLabel = (message.mode || "").replaceAll("_", " ").toUpperCase();
       return `
         <article class="chat-message ${isUser ? "user-message" : "assistant-message"}" data-msg-id="${this.escapeHtml(message.id)}">
-          <header class="message-meta"><span class="sender-name">${isUser ? "Question" : "MindEvidence Lab"}</span>
+          <header class="message-meta"><span class="sender-name">${isUser ? "Question" : "NeuroRecovery Lab"}</span>
             <span class="message-time">${this.escapeHtml(message.timestamp)}</span><span class="message-mode-badge">${this.escapeHtml(modeLabel)}</span></header>
-          <div class="message-content">${isUser ? `<p class="user-text">${this.escapeHtml(message.text)}</p>` : this.renderAnswer(message)}</div>
+          <div class="message-content">${isUser ? `<p class="user-text" dir="auto">${this.escapeHtml(message.text)}</p>` : this.renderAnswer(message)}</div>
         </article>`;
     }).join("");
     this.messagesContainer.querySelectorAll(".answer-citation").forEach((button) => {
@@ -188,6 +232,7 @@ export class ChatView {
         const article = button.closest("[data-msg-id]");
         const message = store.getCurrentMessages().find((item) => String(item.id) === article?.getAttribute("data-msg-id"));
         let source = message?.workflow?.citations?.find((item) => item.citation_id === citationId)
+          || message?.answer?.sources?.find((item) => item.citation_id === citationId)
           || store.getActiveEvidence().find((item) => item.citation_id === citationId);
         if (source?.fact_type === "synthetic_patient_fact") {
           source = {
@@ -201,7 +246,17 @@ export class ChatView {
         if (source) store.openCitationModal(source);
       });
     });
-    this.scrollToBottom();
+    if (messages.at(-1)?.sender === "assistant") {
+      requestAnimationFrame(() => {
+        const latest = this.messagesContainer.lastElementChild;
+        if (latest && this.conversationScroll) {
+          const offset = latest.getBoundingClientRect().top - this.conversationScroll.getBoundingClientRect().top;
+          this.conversationScroll.scrollTop += offset - 12;
+        }
+      });
+    } else {
+      this.scrollToBottom();
+    }
   }
 
   renderLoading(isLoading) {
@@ -213,6 +268,7 @@ export class ChatView {
         loadingElement.className = "chat-loading-indicator";
         loadingElement.innerHTML = '<div class="loading-spinner"></div><div class="loading-copy"><div class="loading-title">Preparing educational answer…</div><div class="loading-sub">Retrieved passages remain visible in the Evidence Inspector.</div></div>';
         this.messagesContainer.appendChild(loadingElement);
+        this.scrollToBottom();
       }
       if (this.sendBtn) this.sendBtn.disabled = true;
       if (this.input) this.input.disabled = true;
@@ -357,11 +413,11 @@ export class ChatView {
   }
 
   scrollToBottom() {
-    if (this.messagesContainer) setTimeout(() => { this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight; }, 50);
+    if (this.conversationScroll) setTimeout(() => { this.conversationScroll.scrollTop = this.conversationScroll.scrollHeight; }, 50);
   }
 
   render() {
-    if (this.modeSelect) this.modeSelect.value = store.state.sourceMode || "rag";
+    this.renderMode(store.state.sourceMode || "rag");
     this.renderHeader();
     this.renderSuggestedChips();
     this.renderMessages();

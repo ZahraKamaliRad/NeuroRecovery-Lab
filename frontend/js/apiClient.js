@@ -1,5 +1,5 @@
 /**
- * MindEvidence Lab - Backend API Client (Batch 03)
+ * NeuroRecovery Lab - Backend API Client (Batch 03)
  * Handles communication with the FastAPI backend at http://127.0.0.1:8000/api.
  * Provides normalized data adapters for the UI components.
  */
@@ -266,8 +266,8 @@ class ApiClient {
       base.syntheticBackground = dossier.synthetic_background || "";
       base.socialContext = dossier.social_context || "";
       base.livingSituation = dossier.living_situation || "";
-      base.familyHistory = dossier.family_history || "";
-      base.suggestedQuestions = dossier.suggested_questions || [];
+      base.familyHistory = dossier.family_history ?? dossier.family_history_summary ?? "";
+      base.suggestedQuestions = dossier.suggested_questions ?? dossier.suggested_research_questions ?? [];
 
       // Format observation / physical exam
       const obs = dossier.latest_observation;
@@ -298,8 +298,9 @@ class ApiClient {
       }
 
       // Format interventions
-      if (dossier.previous_interventions && dossier.previous_interventions.length > 0) {
-        base.previousInterventions = dossier.previous_interventions
+      const interventions = dossier.previous_interventions ?? dossier.interventions ?? [];
+      if (interventions.length > 0) {
+        base.previousInterventions = interventions
           .map(i => `[${i.intervention_type} - ${i.modality_or_medication}] Status: ${i.completion_status}. Outcome: ${i.reported_outcome}.${i.perceived_barriers_or_reasons_for_relapse ? ` Barriers: ${i.perceived_barriers_or_reasons_for_relapse}` : ""}`)
           .join("\n\n");
       } else {
@@ -309,7 +310,7 @@ class ApiClient {
       // Keep raw structured records accessible
       base.rawSubstances = dossier.substances;
       base.rawTriggers = dossier.triggers;
-      base.rawInterventions = dossier.previous_interventions;
+      base.rawInterventions = interventions;
       base.rawObservation = dossier.latest_observation;
     } else {
       // Default placeholder text until dossier is loaded

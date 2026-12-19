@@ -1,4 +1,4 @@
-# MindEvidence Lab — Google OAuth 2.0 / OpenID Connect Setup Guide (Batch 04)
+# NeuroRecovery Lab — Google OAuth 2.0 / OpenID Connect Setup Guide (Batch 04)
 
 This guide provides complete instructions for configuring **Google Cloud Console**, setting up OAuth 2.0 credentials for local development, managing secure session cookies, and understanding production deployment requirements.
 
@@ -6,21 +6,21 @@ This guide provides complete instructions for configuring **Google Cloud Console
 
 ## 1. Architectural Overview & Security Model
 
-MindEvidence Lab uses **Google OAuth 2.0 / OpenID Connect (Authorization Code Flow)** as its sole identity provider:
+NeuroRecovery Lab uses **Google OAuth 2.0 / OpenID Connect (Authorization Code Flow)** as its sole identity provider:
 
 1. **Backend-Managed Session:**
    - The browser never handles or stores Google client secrets or long-lived refresh tokens.
-   - Upon successful ID Token verification, the backend issues an **HttpOnly, SameSite=Lax** session cookie (`mindevidence_session`).
+   - Upon successful ID Token verification, the backend issues an **HttpOnly, SameSite=Lax** session cookie (`neurorecovery_session`).
    - JavaScript code in the browser cannot read or access this cookie (`document.cookie`), preventing XSS token exfiltration.
 2. **Stable Subject Identifier (`sub`):**
    - User identity in PostgreSQL (`users` table) is uniquely keyed to Google's immutable **`sub`** claim (e.g. `118239401928374619283`), **not** email alone.
    - If a student changes their Google primary email address, their research sessions and notes remain securely mapped to their stable `sub`.
 3. **CSRF & State Protection:**
-   - The `/api/auth/login` endpoint generates an HMAC-SHA256 signed, timestamped state token stored in a short-lived (15-min) HttpOnly cookie (`mindevidence_oauth_state`).
+   - The `/api/auth/login` endpoint generates an HMAC-SHA256 signed, timestamped state token stored in a short-lived (15-min) HttpOnly cookie (`neurorecovery_oauth_state`).
    - The `/api/auth/callback` verifies that the state matches the signed cookie before exchanging tokens.
 4. **Scope Minimization:**
    - Strictly requests `openid`, `email`, and `profile`.
-   - **No** Gmail, Drive, or external API scopes are requested.
+   - Normal sign-in requests no Gmail or Drive access. Optional Gmail activity reporting uses a separate consent flow described below.
 
 ---
 
@@ -29,7 +29,7 @@ MindEvidence Lab uses **Google OAuth 2.0 / OpenID Connect (Authorization Code Fl
 ### Step 1: Create or Select a GCP Project
 1. Navigate to the [Google Cloud Console](https://console.cloud.google.com/).
 2. Click the project dropdown at the top and select **New Project**.
-3. Name your project (e.g. `MindEvidence-Lab-Auth`) and click **Create**.
+3. Name your project (e.g. `NeuroRecovery-Lab-Auth`) and click **Create**.
 
 ### Step 2: Configure OAuth Consent Screen
 1. In the left navigation menu, go to **APIs & Services** > **OAuth consent screen**.
@@ -37,7 +37,7 @@ MindEvidence Lab uses **Google OAuth 2.0 / OpenID Connect (Authorization Code Fl
    - **Internal:** If restricted to your university/organization Google Workspace domain.
    - **External:** If allowing any student with a personal or institutional Google account. Click **Create**.
 3. Fill in the App Information:
-   - **App name:** `MindEvidence Lab`
+   - **App name:** `NeuroRecovery Lab`
    - **User support email:** Your email address.
    - **Developer contact information:** Your email address.
 4. Click **Save and Continue**.
@@ -56,7 +56,7 @@ MindEvidence Lab uses **Google OAuth 2.0 / OpenID Connect (Authorization Code Fl
 1. Go to **APIs & Services** > **Credentials**.
 2. Click **Create Credentials** > **OAuth client ID**.
 3. Application Type: Select **Web application**.
-4. Name: `MindEvidence Lab Local Web Client`.
+4. Name: `NeuroRecovery Lab Local Web Client`.
 5. **Authorized JavaScript origins:**
    - `http://localhost:3000`
    - `http://127.0.0.1:3000`
@@ -81,23 +81,23 @@ LOG_LEVEL=INFO
 
 # PostgreSQL Connection
 POSTGRES_HOST=localhost
-POSTGRES_PORT=5432
-POSTGRES_DB=mindevidence_lab
+POSTGRES_PORT=5433
+POSTGRES_DB=neurorecovery_lab
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=your_postgres_password
 
 # ==============================================================================
 # Google OAuth 2.0 / OpenID Connect (Batch 04)
 # ==============================================================================
-GOOGLE_CLIENT_ID=123456789012-abcdefghijklmnopqrstuvwxyz.apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=GOCSPX-yourGoogleClientSecretHere
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
 GOOGLE_REDIRECT_URI=http://127.0.0.1:8000/api/auth/callback
 
 # Backend Session & CSRF Signing Key (generate with `python -c "import secrets; print(secrets.token_urlsafe(32))"`)
-SESSION_SECRET_KEY=wK8x_9bY7zL3mQ1vF5tA6sD0eH2jK4nC8pG9rU3vX6yZ
+SESSION_SECRET_KEY=replace_with_your_own_random_session_secret
 
 # Session Cookie Configuration
-SESSION_COOKIE_NAME=mindevidence_session
+SESSION_COOKIE_NAME=neurorecovery_session
 SESSION_COOKIE_AGE_SECS=604800
 
 # Frontend URL (for post-login redirection)
@@ -114,7 +114,7 @@ FRONTEND_URL=http://127.0.0.1:3000
 | Requirement | Local Development (`APP_ENV=development`) | Production Deployment (`APP_ENV=production`) |
 |---|---|---|
 | **Protocol** | HTTP permitted on `localhost` or `127.0.0.1`. | Strict **HTTPS / TLS 1.3** required everywhere. |
-| **Redirect URI** | `http://127.0.0.1:8000/api/auth/callback` | `https://api.mindevidence.org/api/auth/callback` (must use HTTPS). |
+| **Redirect URI** | `http://127.0.0.1:8000/api/auth/callback` | `https://api.example.com/api/auth/callback` (must use HTTPS). |
 | **Session Cookie `Secure` Flag** | `Secure=False` (allows transmission over local HTTP). | `Secure=True` (browser rejects cookie if transmitted over unencrypted HTTP). |
 | **Session Cookie `SameSite`** | `SameSite=Lax` | `SameSite=Lax` or `SameSite=Strict`. |
 | **Session Cookie `HttpOnly`** | `HttpOnly=True` (always enabled). | `HttpOnly=True` (always enabled). |
@@ -138,6 +138,18 @@ curl -X POST "http://127.0.0.1:8000/api/auth/dev-login" \
 ```
 
 This issues an identical session cookie and registers a synthetic user with a deterministic Google `sub` (`google-dev-sub-student@university.edu`).
+
+## Optional Gmail activity reporting
+
+The local API includes an opt-in email activity summary feature. Normal sign-in does not require this setup. To enable it, first configure Google sign-in as above.
+
+1. Enable the Gmail API in your Google Cloud project and register `http://127.0.0.1:8000/api/audit/email/callback` as an additional authorized redirect URI.
+2. Add the Gmail send scope `https://www.googleapis.com/auth/gmail.send` to the consent configuration. Test users must authorize this separate scope.
+3. Generate an encryption key locally with `docker compose exec api python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"` or the same Python command in an installed virtual environment. Store it privately in `.env`.
+4. Configure `GMAIL_REPORTING_ENABLED=true`, `GMAIL_REDIRECT_URI=http://127.0.0.1:8000/api/audit/email/callback`, and `GMAIL_TOKEN_ENCRYPTION_KEY` with that generated key. Restart the API with `docker compose up -d api`.
+5. After signing in, use the Gmail status and report endpoints under **Audit and Activity** in [the API docs](http://127.0.0.1:8000/docs). Open [the local Gmail authorization endpoint](http://127.0.0.1:8000/api/audit/email/authorize) in the signed-in browser for separate consent. Sending a report requires an explicit request for an owned session. The feature requests send access only.
+
+Keep the encryption key stable for the local data volume. If it is lost or replaced, previously encrypted Gmail authorization must be renewed.
 
 ---
 

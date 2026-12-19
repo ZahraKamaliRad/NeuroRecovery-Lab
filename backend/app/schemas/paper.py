@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Research Paper Schemas (Batch 03)
+NeuroRecovery Lab - Research Paper Schemas (Batch 03)
 """
 
 from typing import List, Optional

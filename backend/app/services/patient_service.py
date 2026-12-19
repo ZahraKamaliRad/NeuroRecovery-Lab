@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Patient Business Logic & Database Queries (Batch 03)
+NeuroRecovery Lab - Patient Business Logic & Database Queries (Batch 03)
 """
 
 from typing import List, Tuple, Optional

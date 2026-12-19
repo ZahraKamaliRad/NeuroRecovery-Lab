@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Database Connection Configuration (Batch 02)
+NeuroRecovery Lab - Database Connection Configuration (Batch 02)
 Reads credentials strictly from environment variables.
 """
 
@@ -47,7 +47,7 @@ def get_db_config() -> Dict[str, str]:
         return {
             "host": parsed.hostname or "localhost",
             "port": str(parsed.port or 5432),
-            "database": parsed.path.lstrip("/") if parsed.path else "mindevidence_lab",
+            "database": parsed.path.lstrip("/") if parsed.path else "neurorecovery_lab",
             "user": parsed.username or "postgres",
             "password": parsed.password or "",
             "url": database_url,
@@ -55,7 +55,7 @@ def get_db_config() -> Dict[str, str]:
 
     host = os.getenv("POSTGRES_HOST", "localhost")
     port = os.getenv("POSTGRES_PORT", "5432")
-    db = os.getenv("POSTGRES_DB", "mindevidence_lab")
+    db = os.getenv("POSTGRES_DB", "neurorecovery_lab")
     user = os.getenv("POSTGRES_USER", "postgres")
     password = os.getenv("POSTGRES_PASSWORD", "")
 

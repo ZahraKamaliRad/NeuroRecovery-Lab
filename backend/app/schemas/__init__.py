@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Pydantic Schemas Registry (Batch 03)
+NeuroRecovery Lab - Pydantic Schemas Registry (Batch 03)
 """
 
 from backend.app.schemas.common import (

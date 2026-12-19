@@ -1,4 +1,4 @@
-# MindEvidence Lab - Backend Dependencies (Batch 03 & 04)
+# NeuroRecovery Lab - Backend Dependencies (Batch 03 & 04)
 fastapi>=0.110.0
 uvicorn[standard]>=0.28.0
 sqlalchemy>=2.0.0

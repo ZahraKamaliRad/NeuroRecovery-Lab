@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - API Test Suite (Batch 03)
+NeuroRecovery Lab - API Test Suite (Batch 03)
 Tests all endpoints, schemas, pagination, business logic, error handling,
 and OpenAPI documentation completeness.
 """
@@ -22,7 +22,7 @@ from backend.app.schemas.session import SessionCreate, MessageCreate
 from backend.app.models.user import User
 
 
-class TestMindEvidenceAPI(unittest.TestCase):
+class TestNeuroRecoveryAPI(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         Base.metadata.create_all(bind=engine)
@@ -143,7 +143,11 @@ class TestMindEvidenceAPI(unittest.TestCase):
     def test_08_get_research_papers(self):
         """GET /api/papers returns authorized clinical research papers."""
         papers = get_papers(db=self.db)
-        self.assertEqual(len(papers), 4)
+        self.assertCountEqual([p.id for p in papers], [
+            "WHO-mhGAP-2023",
+            "NIDA-Principles-3rd",
+            "Cochrane-AUD-2025",
+        ])
         titles = " ".join([p.short_title for p in papers])
         self.assertIn("WHO mhGAP", titles)
         self.assertIn("NIDA Principles", titles)

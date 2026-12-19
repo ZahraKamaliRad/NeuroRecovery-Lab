@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Database Setup (SQLAlchemy 2.x)
+NeuroRecovery Lab - Database Setup (SQLAlchemy 2.x)
 Provides database engine, SessionLocal, Base, and get_db dependency.
 """
 
@@ -10,7 +10,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
 from backend.app.config import settings
 
-logger = logging.getLogger("mindevidence.database")
+logger = logging.getLogger("neurorecovery.database")
 
 Base = declarative_base()
 

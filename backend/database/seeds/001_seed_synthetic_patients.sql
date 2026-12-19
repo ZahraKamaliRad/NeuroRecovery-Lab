@@ -1,5 +1,5 @@
 -- ============================================================================
--- MindEvidence Lab - Reproducible Seed Dataset (Batch 02)
+-- NeuroRecovery Lab - Reproducible Seed Dataset (Batch 02)
 -- Description: 10 entirely fictional adult patient cases (P-001 through P-010)
 -- Context: Educational research tool for psychology students studying addiction treatment
 -- Safety: All records are strictly synthetic teaching constructs.

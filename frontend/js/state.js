@@ -1,5 +1,5 @@
 /**
- * MindEvidence Lab - Application State Management (Batch 03)
+ * NeuroRecovery Lab - Application State Management (Batch 03)
  * Clean Pub/Sub pattern without external dependencies.
  * Integrates with FastAPI PostgreSQL backend, with explicit non-silent offline fallback.
  */
@@ -173,8 +173,7 @@ class AppState {
 
     try {
       const dossier = await apiClient.getPatientDossier(patientId);
-      const summary = this.state.patients.find(p => p.id === patientId) || dossier;
-      const adapted = apiClient.adaptPatientForUI(summary, dossier);
+      const adapted = apiClient.adaptPatientForUI(dossier, dossier);
       
       this.state.dossierCache[patientId] = adapted;
 
@@ -270,7 +269,7 @@ class AppState {
     this.notify("authStatusChanged", { status: "unauthenticated" });
   }
 
-  async devLogin(email = "student@mindevidence.edu", name = "Student Researcher") {
+  async devLogin(email = "student@neurorecovery.example", name = "Student Researcher") {
     try {
       const user = await apiClient.devLogin({ email, name, role: "student" });
       this.state.currentUser = user;

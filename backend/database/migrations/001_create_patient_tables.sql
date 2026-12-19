@@ -1,5 +1,5 @@
 -- ============================================================================
--- MindEvidence Lab - PostgreSQL Migration 001
+-- NeuroRecovery Lab - PostgreSQL Migration 001
 -- Description: Create dedicated patient_data schema and normalized tables
 -- Context: Educational research tool for psychology students studying addiction treatment
 -- Safety: All records are strictly synthetic teaching constructs (P-001 through P-010).

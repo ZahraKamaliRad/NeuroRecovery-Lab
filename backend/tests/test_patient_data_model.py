@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Test Suite for Patient Data Model & Seed Dataset (Batch 02)
+NeuroRecovery Lab - Test Suite for Patient Data Model & Seed Dataset (Batch 02)
 Tests referential integrity, case consistency, chronological ordering,
 synthetic labeling, and SQL migration validity.
 """

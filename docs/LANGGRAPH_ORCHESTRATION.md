@@ -1,6 +1,6 @@
 # LangGraph orchestration
 
-MindEvidence Lab routes one educational question through a typed LangGraph workflow. The API accepts a selected synthetic case ID, answer mode, optional topic filters, and a bounded `top_k` value. The same graph backs the synchronous run endpoint and the SSE progress endpoint.
+NeuroRecovery Lab routes one educational question through a typed LangGraph workflow. The API accepts a selected synthetic case ID, answer mode, optional topic filters, and a bounded `top_k` value. The same graph backs the synchronous run endpoint and the SSE progress endpoint.
 
 ## Architecture
 

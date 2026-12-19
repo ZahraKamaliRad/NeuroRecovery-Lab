@@ -1,5 +1,5 @@
 -- ============================================================================
--- MindEvidence Lab - PostgreSQL Rollback Migration down_001
+-- NeuroRecovery Lab - PostgreSQL Rollback Migration down_001
 -- Description: Drop patient_data normalized tables and schema
 -- ============================================================================
 

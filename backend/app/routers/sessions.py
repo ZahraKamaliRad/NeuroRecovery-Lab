@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Consultation Sessions Router (Batch 04)
+NeuroRecovery Lab - Consultation Sessions Router (Batch 04)
 Protected endpoints requiring Google OAuth authentication and enforcing strict
 multi-tenant user ownership isolation for sessions and messages.
 """

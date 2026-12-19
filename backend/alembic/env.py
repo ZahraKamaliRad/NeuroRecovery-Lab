@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Alembic Environment (Batch 03)
+NeuroRecovery Lab - Alembic Environment (Batch 03)
 Loads models and database settings from backend.app.
 """
 

@@ -1,5 +1,5 @@
 /**
- * MindEvidence Lab - Patient View (Batch 03)
+ * NeuroRecovery Lab - Patient View (Batch 03)
  * Renders Patient Explorer (10 synthetic cases from PostgreSQL API)
  * and detailed synthetic case view. Never silently substitutes mock data.
  */
@@ -181,7 +181,7 @@ export class PatientView {
 
     html += patients.map(p => {
       const isSelected = activePatient && p.id === activePatient.id;
-      const severityClass = (p.severity || "").toLowerCase().includes("severe") ? "severe" : "moderate";
+      const severityClass = (p.severity || "moderate").toLowerCase().split(" ")[0];
       const severityDisplay = (p.severity || "MODERATE").split(" ")[0];
 
       return `

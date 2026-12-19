@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Authentication Pydantic Schemas (Batch 04)
+NeuroRecovery Lab - Authentication Pydantic Schemas (Batch 04)
 Request and response models for Google OAuth 2.0 user sessions.
 """
 

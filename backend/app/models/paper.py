@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Authorized Research Papers Models & Registry (Batch 03)
+NeuroRecovery Lab - Authorized Research Papers Models & Registry (Batch 03)
 Represents authorized medical and clinical guideline papers.
 """
 

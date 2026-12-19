@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MindEvidence Lab — Semantic Research Retrieval</title>
-  <link rel="stylesheet" href="css/variables.css">
-  <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/components.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <title>NeuroRecovery Lab — Semantic Research Retrieval</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/variables.css?v=3">
+  <link rel="stylesheet" href="css/layout.css?v=3">
+  <link rel="stylesheet" href="css/components.css?v=3">
+  <meta name="theme-color" content="#0a1119">
 </head>
 <body>
 
@@ -17,16 +16,19 @@
   <header class="app-header" role="banner">
     <div class="header-left">
       <div class="brand-mark">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
-          <path d="M12 12L2.5 7.5"></path>
-          <path d="M12 12v9"></path>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 5.5 12 12l7-7M12 12l-7 6.5M12 12l7 6.5"/>
+          <circle cx="5" cy="5.5" r="2.1" fill="var(--bg-surface-subtle)"/>
+          <circle cx="19" cy="5" r="2.1" fill="var(--bg-surface-subtle)"/>
+          <circle cx="12" cy="12" r="2.8" fill="var(--color-evidence)"/>
+          <circle cx="5" cy="18.5" r="2.1" fill="var(--bg-surface-subtle)"/>
+          <circle cx="19" cy="18.5" r="2.1" fill="var(--bg-surface-subtle)"/>
         </svg>
       </div>
       <div class="brand-info">
         <div class="brand-title-wrap">
-          <h1 class="brand-title">MindEvidence Lab</h1>
-          <span class="version-tag">Batch 04 Google OAuth</span>
+          <h1 class="brand-title">NeuroRecovery Lab</h1>
+          <span class="version-tag">v0.4.0</span>
         </div>
         <p class="brand-subtitle">Educational research retrieval for addiction psychology · All cases synthetic</p>
       </div>
@@ -36,7 +38,7 @@
     <div class="header-center" role="region" aria-label="Semantic retrieval status">
       <div class="semantic-search-status">
         <span class="pulse-dot"></span>
-        <span>Semantic search · PostgreSQL + pgvector</span>
+        <span id="local-service-status">Checking local services…</span>
       </div>
     </div>
 
@@ -123,8 +125,11 @@
 
         <!-- Active Patient Context Strip -->
         <div class="chat-context-strip">
-          <div class="active-patient-pill" id="active-patient-pill">
-            <!-- Rendered by chatView.js -->
+          <div class="chat-context-main">
+            <h2 class="panel-title">Research consultation</h2>
+            <div class="active-patient-pill" id="active-patient-pill">
+              <!-- Rendered by chatView.js -->
+            </div>
           </div>
 
           <div class="context-actions">
@@ -138,7 +143,7 @@
               <span>View Case Dossier</span>
             </button>
             <button type="button" class="btn-context-action text-danger" id="clear-chat-btn" title="Clear current patient conversation">
-              Clear
+                Clear chat
             </button>
           </div>
         </div>
@@ -153,27 +158,38 @@
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
-            <span><strong>Google sign-in:</strong> Retrieval is available without signing in. Session history is not connected to this search flow yet.</span>
+            <span id="chat-auth-description"><strong>Google sign-in:</strong> Sign in to connect your session and activity. Research retrieval is available without signing in.</span>
           </div>
           <button type="button" class="btn-chat-signin" id="btn-chat-signin">Sign in with Google</button>
         </div>
 
-        <!-- Suggested Prompt Chips -->
-        <div class="suggested-chips-container" id="suggested-chips" aria-label="Suggested Research Prompts">
-          <!-- Populated by chatView.js -->
-        </div>
-
-        <!-- Conversation Scroll Window -->
-        <div class="chat-messages-container" id="chat-messages" role="log" aria-live="polite">
-          <!-- Populated by chatView.js -->
+        <!-- Suggested questions and conversation share one scroll pane. -->
+        <div class="conversation-scroll" id="conversation-scroll">
+          <div class="suggested-chips-container" id="suggested-chips" aria-label="Suggested Research Prompts">
+            <!-- Populated by chatView.js -->
+          </div>
+          <div class="chat-messages-container" id="chat-messages" role="log" aria-live="polite">
+            <!-- Populated by chatView.js -->
+          </div>
         </div>
 
         <!-- Query Input Form -->
         <footer class="chat-input-footer">
           <form class="chat-input-form" id="chat-form">
             <div class="answer-mode-controls">
-              <label for="answer-mode">Answer mode</label>
-              <select id="answer-mode" class="form-select">
+              <span class="answer-mode-label" id="answer-mode-label">Answer mode</span>
+              <div class="answer-mode-options" role="group" aria-labelledby="answer-mode-label">
+                <button type="button" class="mode-selector-btn" data-mode="general_knowledge" aria-pressed="false">
+                  <span class="mode-name">General Knowledge</span><span class="mode-description">Model knowledge</span>
+                </button>
+                <button type="button" class="mode-selector-btn active" data-mode="rag" aria-pressed="true">
+                  <span class="mode-name">RAG</span><span class="mode-description">Research evidence</span>
+                </button>
+                <button type="button" class="mode-selector-btn" data-mode="both" aria-pressed="false">
+                  <span class="mode-name">Both</span><span class="mode-description">Knowledge + evidence</span>
+                </button>
+              </div>
+              <select id="answer-mode" class="form-select" hidden aria-hidden="true" tabindex="-1">
                 <option value="rag" selected>RAG · research evidence</option>
                 <option value="general_knowledge">General Knowledge · no corpus retrieval</option>
                 <option value="both">Both · evidence and general knowledge</option>
@@ -188,6 +204,7 @@
                 id="chat-input" 
                 class="chat-textarea" 
                 rows="2" 
+                dir="auto"
                 placeholder="Ask an educational research question (e.g. what does research report about treatment retention?)... [Press Enter to Send]"
                 aria-label="Ask research question"></textarea>
 
@@ -334,7 +351,7 @@
         <!-- Populated by evidenceView.js showModal -->
       </div>
       <div class="modal-footer">
-        <button type="button" class="modal-btn-secondary" onclick="window.__MindEvidenceApp.evidenceView.hideModal()">
+        <button type="button" class="modal-btn-secondary" onclick="window.__NeuroRecoveryApp.evidenceView.hideModal()">
           Close Excerpt
         </button>
       </div>
@@ -342,6 +359,6 @@
   </div>
 
   <!-- Application Bootstrap Script (ES Modules) -->
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=3"></script>
 </body>
 </html>

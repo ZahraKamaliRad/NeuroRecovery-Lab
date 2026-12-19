@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Patients Router (Batch 03)
+NeuroRecovery Lab - Patients Router (Batch 03)
 Exposes endpoints for synthetic patient discovery, detailed case dossiers, and chronological timelines.
 """
 

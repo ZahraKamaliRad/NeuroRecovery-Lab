@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Authentication & Session Ownership Test Suite (Batch 04)
+NeuroRecovery Lab - Authentication & Session Ownership Test Suite (Batch 04)
 Tests Google OAuth 2.0 flow, CSRF state protection, stable sub upsert,
 session inspection, sign-out, and multi-tenant session ownership isolation.
 """
@@ -148,7 +148,7 @@ class TestGoogleAuthAndOwnership(unittest.TestCase):
             self.db,
             user=user,
             ip_address="127.0.0.1",
-            user_agent="MindEvidenceTestRunner/1.0"
+            user_agent="NeuroRecoveryTestRunner/1.0"
         )
         self.assertIsNotNone(raw_token)
         exp = session_obj.expires_at
@@ -292,12 +292,12 @@ class TestGoogleAuthAndOwnership(unittest.TestCase):
         req = DummyRequest()
         res = DummyResponse()
         payload = DevLoginRequest(
-            email="dev.student@mindevidence.local",
+            email="dev.student@neurorecovery.example",
             name="Dev Student Researcher",
             role="student"
         )
         user_res = dev_login(payload=payload, request=req, response=res, db=self.db)
-        self.assertEqual(user_res.email, "dev.student@mindevidence.local")
+        self.assertEqual(user_res.email, "dev.student@neurorecovery.example")
         self.assertEqual(user_res.display_name, "Dev Student Researcher")
         self.assertEqual(user_res.role, "student")
         self.assertIn(settings.SESSION_COOKIE_NAME, res.cookies)

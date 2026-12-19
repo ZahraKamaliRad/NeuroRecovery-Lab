@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Research Paper Service (Batch 03)
+NeuroRecovery Lab - Research Paper Service (Batch 03)
 """
 
 from typing import List

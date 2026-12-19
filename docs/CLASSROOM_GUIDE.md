@@ -3,7 +3,7 @@
 ## Before class
 
 - Start Compose, run migrations via normal startup, and ingest the included source PDFs. Confirm `/api/health` says PostgreSQL connected and corpus ready.
-- Configure Google OAuth with the documented callback and AvalAI key if the class will use live sign-in/model generation. A moderator can demonstrate a fake-data login only in an explicitly isolated local test setup; do not present it as Google authentication.
+- Configure Google OAuth with the documented callback and the GapGPT API key (or another configured provider) if the class will use live sign-in/model generation. A moderator can demonstrate a fake-data login only in an explicitly isolated local test setup; do not present it as Google authentication.
 - Use only one of the ten synthetic patient cases. Confirm the UI labels cases synthetic. Optional Gmail stays disabled unless specifically configured and the signed-in user grants its send permission.
 
 ## Script
@@ -26,7 +26,7 @@
 | PDF ingestion + sentence-transformers | Documents become page-linked chunks and 384-dimensional vectors |
 | pgvector | Similarity search ranks candidate evidence; scores are not truth probabilities |
 | LangGraph | Explicit classification, retrieval, answer, citation validation, and trace states |
-| DeepSeek/AvalAI | Structured generation is an external, fallible provider call |
+| DeepSeek / GapGPT or AvalAI | Structured generation is an external, fallible provider call |
 | Citation validation | Model-supplied source IDs are filtered against returned evidence |
 | Audit log | Reconstructs workflow actions without storing question text or prompts |
 | Optional Gmail | Separate least-scope consent, encrypted token storage, and explicit send action |

@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Patient SQLAlchemy Models (Batch 03)
+NeuroRecovery Lab - Patient SQLAlchemy Models (Batch 03)
 Maps the patient_data schema tables from Batch 02 to SQLAlchemy 2.x ORM models.
 """
 

@@ -6,15 +6,17 @@ This repository is an educational demonstration. Patient records are fictional; 
 
 Prerequisites: Docker Desktop with Compose v2 and internet access for image, Python dependency, and embedding model downloads. The first build can take several minutes because `sentence-transformers` and its CPU runtime are large.
 
-1. Copy `.env.example` to `.env`. Set a local PostgreSQL password and a long random `SESSION_SECRET_KEY`. Keep provider keys and Google client secrets only in this file or a secret manager. Do not commit `.env`.
+1. Copy `.env.example` to `.env`. Set a local PostgreSQL password and a long random `SESSION_SECRET_KEY`. The external database port defaults to 5433 in the sample. Keep provider keys and Google client secrets only in this file or a secret manager. Do not commit `.env`.
 2. For a live Google sign-in, create a Google OAuth Web application and add `http://127.0.0.1:8000/api/auth/callback` as an authorized redirect URI. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Without those values the rest of the app can run, but Google sign-in cannot.
-3. For generated answers set `AVALAI_API_KEY`; `AVALAI_ENDPOINT` defaults to the configured OpenAI-compatible AvalAI endpoint. Embedding uses the configured sentence-transformers model and may download it on first use. The default model revision is pinned to an immutable Hugging Face commit for repeatable ingestion.
-4. Start all services: `docker compose up --build`.
+3. For generated answers set `GAPGPT_API_KEY` using the Responses settings in `.env.example`. The existing AvalAI Chat Completions option is also supported (see [DeepSeek integration](DEEPSEEK_INTEGRATION.md)). Embedding uses the configured sentence-transformers model and may download it on first use. The default model revision is pinned to an immutable Hugging Face commit for repeatable ingestion.
+4. For RAG and Both mode, obtain the source PDFs using the [corpus guide](../data/papers/README.md) before the build. Start all services with `docker compose up --build -d`.
 5. Open `http://127.0.0.1:3000`. API docs: `http://127.0.0.1:8000/docs`; health: `http://127.0.0.1:8000/api/health`.
-6. In a second terminal, ingest the PDFs once: `docker compose exec api python -m backend.retrieval_cli embed`. Wait for `Ingestion status: completed`, then check health for `retrieval_corpus_ready: true`.
-7. Stop with `docker compose down`. The named `mindevidence_pgdata` volume preserves data. For a clean reset, `docker compose down -v` deletes that local database volume and all its data.
+6. In a second terminal, ingest the PDFs once using `docker compose exec api python -m backend.retrieval_cli embed`. Wait for `Ingestion status: completed`, then check health for `retrieval_corpus_ready: true`. If you only need general model knowledge, ingestion is optional.
+7. Stop with `docker compose down`. The named `neurorecovery_pgdata` volume preserves data. For a clean reset, `docker compose down -v` deletes that local database volume and all its data.
 
 Compose runs Alembic migrations before starting the API. PostgreSQL failure is fatal in Compose; it cannot quietly switch to SQLite. The source PDFs in `data/papers/` are baked into the API image.
+
+Docker persists the embedding model cache in `data/embedding-cache/`. After the configured immutable model revision has been downloaded into that cache, `HF_HUB_OFFLINE=1` in `.env` allows local model loading without an external connection. Set it to `0` before downloading a new revision. Cache files are excluded from Git and Docker image builds.
 
 ### Rebuild corpus or evaluate
 
@@ -31,13 +33,13 @@ SQLite fallback is intentionally available for offline patient-browsing and unit
 | Variable | Purpose | Required for |
 |---|---|---|
 | `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | PostgreSQL connection settings | Persistent app and retrieval |
-| `DATABASE_URL` | SQLAlchemy URL; overrides the individual connection fields | Native setup; URL-encode special characters in username/password. Compose builds a service-host URL |
+| `DATABASE_URL` | Optional SQLAlchemy URL that overrides the individual connection fields | Native setup. URL-encode special characters in username/password. Compose builds a service-host URL |
 | `ALLOW_SQLITE_FALLBACK` | Use offline SQLite if PostgreSQL is unavailable | Development only; Compose sets false |
 | `APP_ENV`, `LOG_LEVEL` | Runtime mode and server log verbosity | Always |
 | `SESSION_SECRET_KEY`, `SESSION_COOKIE_NAME`, `SESSION_COOKIE_AGE_SECS` | Signed session cookie settings | Auth; replace sample key |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Google OAuth configuration | Google sign-in |
 | `FRONTEND_URL` | Post-authentication redirect destination | OAuth |
-| `AVALAI_API_KEY`, `AVALAI_ENDPOINT`, `DEEPSEEK_MODEL`, `DEEPSEEK_TIMEOUT_SECONDS`, `DEEPSEEK_MAX_RETRIES`, `DEEPSEEK_MAX_TOKENS` | Backend-only DeepSeek-compatible answer provider | Generated answers |
+| `GAPGPT_API_KEY`, `GAPGPT_ENDPOINT`, `MODEL_NAME`, `GAPGPT_API_STYLE`, `GAPGPT_REASONING_EFFORT`, `GAPGPT_TIMEOUT_SECONDS`, `GAPGPT_MAX_RETRIES`, `GAPGPT_RETRY_BACKOFF_SECONDS`, `GAPGPT_MAX_TOKENS` | Backend-only GapGPT answer provider | Generated answers |
 | `EMBEDDING_PROVIDER`, `EMBEDDING_MODEL_NAME`, `EMBEDDING_MODEL_REVISION`, `EMBEDDING_DIMENSION`, `EMBEDDING_DEVICE`, `EMBEDDING_BATCH_SIZE` | Embedding identity and processing parameters | Corpus ingestion and retrieval; dimension is fixed at 384 |
 | `RETRIEVAL_DEFAULT_TOP_K`, `RETRIEVAL_MAX_TOP_K`, `WORKFLOW_MIN_RELEVANCE`, `WORKFLOW_DB_STATEMENT_TIMEOUT_MS` | Search bounds and workflow threshold | Retrieval |
 | `GMAIL_REPORTING_ENABLED`, `GMAIL_REDIRECT_URI`, `GMAIL_TOKEN_ENCRYPTION_KEY`, `GMAIL_TIMEOUT_SECONDS`, `GMAIL_MAX_REPORTS_PER_HOUR` | Optional encrypted OAuth grant and email report controls | Gmail reporting only; default off |
@@ -55,4 +57,4 @@ Alembic is the canonical PostgreSQL schema history in `backend/alembic/versions/
 
 ## Automated checks
 
-From the repository root: `python -m unittest discover -s backend/tests -v`. These tests use fake model/retrieval adapters for deterministic behavior and do not prove Google, AvalAI, Docker image build, or live PostgreSQL integration. For live retrieval, ingest into PostgreSQL and run `python -m backend.retrieval_cli query "..."`; for generated answers, complete the classroom script. Report observed provider/database results separately from unit-test results.
+From the repository root: `python -m unittest discover -s backend/tests -v`. These tests use fake model/retrieval adapters for deterministic behavior and do not prove live Google, model-provider, Docker image build, or PostgreSQL integration. For live retrieval, ingest into PostgreSQL and run `python -m backend.retrieval_cli query "..."`; for generated answers, complete the classroom script. Report observed provider/database results separately from unit-test results.

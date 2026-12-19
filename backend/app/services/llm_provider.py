@@ -1,4 +1,4 @@
-"""Backend-only provider interface and AvalAI OpenAI-compatible DeepSeek client."""
+"""Backend-only DeepSeek client for OpenAI-compatible API providers."""
 
 from __future__ import annotations
 
@@ -35,19 +35,41 @@ class DeepSeekProvider:
         if not settings.DEEPSEEK_API_KEY.strip():
             raise LLMProviderError(
                 "DEEPSEEK_NOT_CONFIGURED",
-                "Set AVALAI_API_KEY in the backend environment before requesting an answer.",
+                "Set the API key for the configured backend model provider before requesting an answer.",
                 503,
             )
-        payload = {
-            "model": self.model,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-            "response_format": {"type": "json_object"},
-            "max_tokens": settings.DEEPSEEK_MAX_TOKENS,
-            "stream": False,
-        }
+        api_style = settings.DEEPSEEK_API_STYLE
+        if api_style == "responses":
+            operation = "responses"
+            payload = {
+                "model": self.model,
+                "instructions": system_prompt,
+                "input": user_prompt,
+                "reasoning": {"effort": settings.DEEPSEEK_REASONING_EFFORT},
+                "text": {"format": {"type": "json_object"}},
+                "max_output_tokens": settings.DEEPSEEK_MAX_TOKENS,
+                "store": False,
+                "stream": False,
+            }
+        elif api_style == "chat_completions":
+            operation = "chat/completions"
+            payload = {
+                "model": self.model,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                "response_format": {"type": "json_object"},
+                "max_tokens": settings.DEEPSEEK_MAX_TOKENS,
+                "stream": False,
+            }
+        else:
+            raise LLMProviderError(
+                "DEEPSEEK_NOT_CONFIGURED",
+                "DEEPSEEK_API_STYLE must be responses or chat_completions.",
+                503,
+            )
+        url = _endpoint_url(settings.DEEPSEEK_ENDPOINT, operation)
         owns_client = self._client is None
         client = self._client or httpx.Client(timeout=settings.DEEPSEEK_TIMEOUT_SECONDS)
         try:
@@ -56,7 +78,7 @@ class DeepSeekProvider:
             for attempt in range(attempts):
                 try:
                     response = client.post(
-                        _chat_completions_url(settings.DEEPSEEK_ENDPOINT),
+                        url,
                         headers={
                             "Authorization": f"Bearer {settings.DEEPSEEK_API_KEY}",
                             "Content-Type": "application/json",
@@ -64,12 +86,19 @@ class DeepSeekProvider:
                         json=payload,
                         timeout=settings.DEEPSEEK_TIMEOUT_SECONDS,
                     )
-                    if response.status_code in (408, 429) or response.status_code >= 500:
+                    if response.status_code in (408, 409, 425, 429) or response.status_code >= 500:
                         if attempt + 1 < attempts:
-                            time.sleep(settings.DEEPSEEK_RETRY_BACKOFF_SECONDS * (2 ** attempt))
+                            delay = settings.DEEPSEEK_RETRY_BACKOFF_SECONDS * (2 ** attempt)
+                            retry_after = response.headers.get("Retry-After")
+                            if retry_after:
+                                try:
+                                    delay = max(delay, min(float(retry_after), 120.0))
+                                except ValueError:
+                                    pass
+                            time.sleep(delay)
                             continue
                     break
-                except (httpx.TimeoutException, httpx.NetworkError) as exc:
+                except httpx.TransportError as exc:
                     if attempt + 1 >= attempts:
                         raise LLMProviderError(
                             "DEEPSEEK_CONNECTION_FAILED",
@@ -87,15 +116,24 @@ class DeepSeekProvider:
                 raise LLMProviderError(code, f"DeepSeek request failed (HTTP {response.status_code}).", status_code)
             try:
                 body = response.json()
-                choice = body["choices"][0]
-                content = choice["message"]["content"]
-                if choice.get("finish_reason") == "length":
-                    raise ValueError("truncated JSON response")
+                if api_style == "responses":
+                    if body.get("status") not in (None, "completed") or body.get("error"):
+                        raise ValueError("incomplete model response")
+                    content = "".join(
+                        part["text"]
+                        for item in body["output"] if item.get("type") == "message"
+                        for part in item["content"] if part.get("type") == "output_text"
+                    )
+                else:
+                    choice = body["choices"][0]
+                    content = choice["message"]["content"]
+                    if choice.get("finish_reason") == "length":
+                        raise ValueError("truncated JSON response")
                 parsed = json.loads(content)
                 if not isinstance(parsed, dict):
                     raise ValueError("response must be a JSON object")
                 return parsed
-            except (ValueError, KeyError, IndexError, TypeError) as exc:
+            except (ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
                 raise LLMProviderError(
                     "DEEPSEEK_INVALID_RESPONSE",
                     "DeepSeek returned an empty, truncated, or invalid JSON response.",
@@ -111,17 +149,10 @@ def get_llm_provider() -> LLMProvider:
     return DeepSeekProvider()
 
 
-def _chat_completions_url(configured_url: str) -> str:
-    """Accept an API base URL such as /v1 or an already complete endpoint URL."""
+def _endpoint_url(configured_url: str, operation: str) -> str:
+    """Accept an API base URL or the complete URL for the selected operation."""
     parsed = urlsplit(configured_url.strip().rstrip("/"))
     path = parsed.path.rstrip("/")
-    if path.endswith("/chat/completions"):
-        endpoint_path = path
-    elif path.endswith("/v1"):
-        endpoint_path = path + "/chat/completions"
-    elif not path:
-        endpoint_path = "/v1/chat/completions"
-    else:
-        endpoint_path = path + "/chat/completions"
+    endpoint_path = path if path.endswith(f"/{operation}") else f"{path or '/v1'}/{operation}"
     return urlunsplit((parsed.scheme, parsed.netloc, endpoint_path, parsed.query, parsed.fragment))
 

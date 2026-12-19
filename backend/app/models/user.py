@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - User & Session Models (Batch 04)
+NeuroRecovery Lab - User & Session Models (Batch 04)
 Manages Google OAuth 2.0 authenticated user identities and secure server-side sessions.
 """
 

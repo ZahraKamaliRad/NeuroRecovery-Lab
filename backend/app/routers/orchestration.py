@@ -23,7 +23,7 @@ from backend.app.services.workflow_service import (
 )
 
 
-logger = logging.getLogger("mindevidence.orchestration")
+logger = logging.getLogger("neurorecovery.orchestration")
 router = APIRouter(prefix="/orchestration", tags=["LangGraph Orchestration"])
 
 

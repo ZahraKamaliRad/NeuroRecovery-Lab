@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - SQLAlchemy Models Registry (Batch 03)
+NeuroRecovery Lab - SQLAlchemy Models Registry (Batch 03)
 """
 
 from backend.app.models.patient import (

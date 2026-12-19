@@ -1,4 +1,4 @@
-# MindEvidence Lab — Semantic Retrieval Setup
+# NeuroRecovery Lab — Semantic Retrieval Setup
 
 This feature embeds the PDFs in `data/papers/` and retrieves their exact extracted passages with PostgreSQL and pgvector. Retrieval is independent of an LLM; the API and UI return source passages before any answer-generation step.
 
@@ -35,6 +35,8 @@ The supplied corpus has three English PDFs: the WHO mhGAP guideline, the Cochran
 Copy the repository-root `.env.example` to `.env` and set the PostgreSQL credentials. Keep the password identical in `POSTGRES_PASSWORD` and `DATABASE_URL` when `DATABASE_URL` is explicitly set. The default host is `localhost`, which works when PostgreSQL listens on the local IPv6 loopback as well as IPv4.
 
 The default model is `sentence-transformers/all-MiniLM-L6-v2`, dimension 384. `EMBEDDING_MODEL_REVISION=main` is resolved to the immutable Hugging Face commit when the model loads; the resolved commit, dimension, provider, and Sentence Transformers package version are recorded in each ingestion run and chunk. For repeatable deployments, set the revision to a specific Hugging Face commit hash. Changing model, revision, dimension, provider, or embedding library version while chunks are present is rejected. To intentionally replace the vector space, run ingestion with `--rebuild` after choosing the new settings.
+
+The Docker setup uses `data/embedding-cache/` as a persistent Hugging Face cache. Once the pinned model revision is fully present, setting `HF_HUB_OFFLINE=1` keeps ingestion and querying local. Restore `HF_HUB_OFFLINE=0` when a new model needs downloading.
 
 ## Install and migrate
 

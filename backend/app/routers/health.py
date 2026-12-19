@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Health Router (Batch 03)
+NeuroRecovery Lab - Health Router (Batch 03)
 """
 
 from fastapi import APIRouter
@@ -30,7 +30,7 @@ def get_health() -> HealthResponse:
         except Exception:
             # Health output is safe for clients; diagnostics are logged server-side.
             import logging
-            logging.getLogger("mindevidence.health").exception("Could not inspect retrieval corpus readiness")
+            logging.getLogger("neurorecovery.health").exception("Could not inspect retrieval corpus readiness")
     return HealthResponse(
         status="ok" if db_ok else "degraded",
         database_connected=db_ok,

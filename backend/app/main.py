@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - FastAPI Application (Batch 03)
+NeuroRecovery Lab - FastAPI Application (Batch 03)
 Educational research assistant with semantic retrieval for psychology students studying addiction treatment.
 """
 
@@ -28,7 +28,7 @@ from backend.app.routers import (
 
 # Configure logging
 logging.basicConfig(level=getattr(logging, settings.LOG_LEVEL, logging.INFO))
-logger = logging.getLogger("mindevidence.api")
+logger = logging.getLogger("neurorecovery.api")
 
 
 def init_db():

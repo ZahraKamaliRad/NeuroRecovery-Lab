@@ -14,7 +14,7 @@ from backend.app.services.retrieval_service import RetrievalServiceError, search
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Embed and search the MindEvidence PDF corpus.")
+    parser = argparse.ArgumentParser(description="Embed and search the NeuroRecovery PDF corpus.")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     embed_parser = subparsers.add_parser("embed", help="Extract PDFs and store their embeddings in pgvector")

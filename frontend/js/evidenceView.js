@@ -75,7 +75,7 @@ export class EvidenceView {
         <article class="evidence-card retrieved-chunk-card" data-chunk-id="${this.escapeHtml(chunk.chunk_id)}" tabindex="0" role="button" aria-label="Inspect retrieved passage ${rank + 1}">
           <header class="evidence-card-header">
             <div class="citation-badge-group">
-              <span class="citation-code-pill">${this.escapeHtml(chunk.citation_id || `#${rank + 1}`)}</span>
+              <span class="citation-code-pill">Source ${rank + 1}</span>
               <span class="relevance-score-badge">Cosine similarity ${Number(chunk.similarity).toFixed(4)}</span>
               <span class="distance-score-badge">Distance ${Number(chunk.cosine_distance).toFixed(4)}</span>
             </div>
@@ -90,6 +90,7 @@ export class EvidenceView {
           <div class="retrieved-chunk-source">
             <span>File: ${this.escapeHtml(chunk.source_file)}</span>
             <span>Chunk ID: <code>${this.escapeHtml(chunk.chunk_id)}</code></span>
+            <span>Citation ID: <code>${this.escapeHtml(chunk.citation_id || `#${rank + 1}`)}</code></span>
           </div>
           <div class="retrieval-topic-list">${topics}</div>
         </article>

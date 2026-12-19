@@ -1,5 +1,5 @@
 -- ============================================================================
--- MindEvidence Lab - PostgreSQL Rollback Migration down_002
+-- NeuroRecovery Lab - PostgreSQL Rollback Migration down_002
 -- Description: Drop pedagogical views and indexes
 -- ============================================================================
 

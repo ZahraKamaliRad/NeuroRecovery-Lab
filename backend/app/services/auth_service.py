@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Authentication Service (Batch 04)
+NeuroRecovery Lab - Authentication Service (Batch 04)
 Handles Google OAuth 2.0 / OpenID Connect Authorization Code Flow,
 ID Token signature/issuer/audience validation, state CSRF verification,
 user upsert by stable google_sub, and server-side session management.

@@ -1,6 +1,6 @@
-# MindEvidence Lab — Frontend (Batch 01)
+# NeuroRecovery Lab — Frontend (Batch 01)
 
-MindEvidence Lab is an educational, RAG-based research assistant designed for psychology students studying addiction treatment. The application enables students to explore 10 synthetic adult patient cases, ask clinical guideline questions, and inspect verified evidence chunks retrieved from authorized research documents (WHO mhGAP, NIDA Principles of Addiction Treatment, and Cochrane Reviews).
+NeuroRecovery Lab is an educational, RAG-based research assistant designed for psychology students studying addiction treatment. The application enables students to explore 10 synthetic adult patient cases, ask clinical guideline questions, and inspect verified evidence chunks retrieved from authorized research documents (WHO mhGAP, NIDA Principles of Addiction Treatment, and Cochrane Reviews).
 
 > **Important Notice:** This is an educational tool, not a clinical diagnostic system. All 10 patient cases are synthetic teaching constructs (`P-001` through `P-010`).
 

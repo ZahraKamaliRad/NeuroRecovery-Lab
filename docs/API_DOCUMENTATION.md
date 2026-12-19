@@ -1,12 +1,12 @@
-# MindEvidence Lab — Backend API Documentation (Batch 03)
+# NeuroRecovery Lab — Backend API Documentation (Batch 03)
 
-This document provides complete technical specifications, schemas, endpoints, example requests, and operational setup for the **MindEvidence Lab Backend REST API**.
+This document provides complete technical specifications, schemas, endpoints, example requests, and operational setup for the **NeuroRecovery Lab Backend REST API**.
 
 ---
 
 ## 1. System Architecture & Technology Stack
 
-The MindEvidence Lab backend exposes a high-performance REST API built with:
+The NeuroRecovery Lab backend exposes a high-performance REST API built with:
 - **Framework:** [FastAPI](https://fastapi.tiangolo.com/) (Python 3.10+) with async request lifecycle.
 - **ORM & Database Layer:** [SQLAlchemy 2.x](https://www.sqlalchemy.org/) with typed mappings, eager relationship prefetching (`selectinload`), and connection pooling.
 - **Driver:** `psycopg` (v3) binary for PostgreSQL, with automatic low-latency fallback to SQLite (`dev_offline.db`) for isolated environments.
@@ -46,8 +46,8 @@ The MindEvidence Lab backend exposes a high-performance REST API built with:
 
 ## 2. Authentication & Multi-Tenant Security Model (Batch 04)
 
-MindEvidence Lab uses **Google OAuth 2.0 / OpenID Connect** as its sole identity provider:
-- **Backend-Managed Session:** Client receives a secure, HttpOnly, SameSite=Lax cookie (`mindevidence_session`). Client JavaScript never touches client secrets or session keys.
+NeuroRecovery Lab uses **Google OAuth 2.0 / OpenID Connect** as its sole identity provider:
+- **Backend-Managed Session:** Client receives a secure, HttpOnly, SameSite=Lax cookie (`neurorecovery_session`). Client JavaScript never touches client secrets or session keys.
 - **Stable Subject Identifier (`sub`):** Accounts are anchored to Google's immutable `sub` claim, not email alone, guaranteeing consistent identity across email updates.
 - **Session Ownership Isolation:** Consultation sessions and messages are strictly scoped to the authenticated user (`owner_user_id = current_user.id`). Other users receive `403 Forbidden` if attempting to inspect or append messages.
 - **CSRF State Protection:** `/api/auth/login` sets an HMAC-signed state cookie verified during the OAuth callback.
@@ -317,7 +317,7 @@ Copy `.env.example` to `.env`:
 APP_ENV=development
 POSTGRES_HOST=localhost
 POSTGRES_PORT=5432
-POSTGRES_DB=mindevidence_lab
+POSTGRES_DB=neurorecovery_lab
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=your_password
 ```

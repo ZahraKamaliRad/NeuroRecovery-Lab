@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Database Management & Migration Runner (Batch 02)
+NeuroRecovery Lab - Database Management & Migration Runner (Batch 02)
 Supports running PostgreSQL SQL migrations, seed scripts, and verification checks.
 Configuration loaded strictly from environment variables.
 """
@@ -158,7 +158,7 @@ def verify_offline_dataset() -> bool:
 
 def main():
     if len(sys.argv) < 2:
-        print("MindEvidence Lab - Database Management CLI")
+        print("NeuroRecovery Lab - Database Management CLI")
         print("Usage:")
         print("  python -m backend.database.manage_db migrate    # Apply migrations")
         print("  python -m backend.database.manage_db rollback   # Revert migrations")

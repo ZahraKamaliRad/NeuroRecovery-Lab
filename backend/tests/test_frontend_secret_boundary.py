@@ -15,7 +15,7 @@ class TestFrontendSecretBoundary(unittest.TestCase):
         self.assertNotIn("MOCK_GENERIC_RAG_RESPONSE", source)
 
     def test_browser_assets_do_not_read_private_environment_variables(self):
-        forbidden = ("DATABASE_URL", "POSTGRES_PASSWORD", "AVALAI_API_KEY", "DEEPSEEK_API_KEY", "GOOGLE_CLIENT_SECRET", "GMAIL_TOKEN_ENCRYPTION_KEY")
+        forbidden = ("DATABASE_URL", "POSTGRES_PASSWORD", "AVALAI_API_KEY", "DEEPSEEK_API_KEY", "GAPGPT_API_KEY", "GOOGLE_CLIENT_SECRET", "GMAIL_TOKEN_ENCRYPTION_KEY")
         for asset in FRONTEND.rglob("*"):
             if asset.is_file() and asset.suffix.lower() in {".js", ".html", ".css", ".conf", ".md"}:
                 source = asset.read_text(encoding="utf-8")

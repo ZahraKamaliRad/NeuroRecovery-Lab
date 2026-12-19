@@ -2,13 +2,13 @@ services:
   postgres:
     image: pgvector/pgvector:pg16
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-mindevidence_lab}
+      POSTGRES_DB: ${POSTGRES_DB:-neurorecovery_lab}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only-change-me}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - mindevidence_pgdata:/var/lib/postgresql/data
+      - neurorecovery_pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -20,28 +20,61 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     environment:
-      APP_ENV: development
+      APP_ENV: ${APP_ENV:-development}
       ALLOW_SQLITE_FALLBACK: "false"
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
-      POSTGRES_DB: ${POSTGRES_DB:-mindevidence_lab}
+      POSTGRES_DB: ${POSTGRES_DB:-neurorecovery_lab}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only-change-me}
-      SQLITE_FALLBACK_URL: sqlite:////tmp/mindevidence-fallback.db
+      SQLITE_FALLBACK_URL: sqlite:////tmp/neurorecovery-fallback.db
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://127.0.0.1:8000/api/auth/callback}
       SESSION_SECRET_KEY: ${SESSION_SECRET_KEY:-local-only-insecure-session-key-change-this}
-      FRONTEND_URL: http://127.0.0.1:3000
+      SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-neurorecovery_session}
+      SESSION_COOKIE_AGE_SECS: ${SESSION_COOKIE_AGE_SECS:-604800}
+      FRONTEND_URL: ${FRONTEND_URL:-http://127.0.0.1:3000}
+      GAPGPT_API_KEY: ${GAPGPT_API_KEY:-}
+      GAPGPT_ENDPOINT: ${GAPGPT_ENDPOINT:-}
+      MODEL_NAME: ${MODEL_NAME:-}
+      GAPGPT_API_STYLE: ${GAPGPT_API_STYLE:-responses}
+      GAPGPT_REASONING_EFFORT: ${GAPGPT_REASONING_EFFORT:-none}
+      GAPGPT_TIMEOUT_SECONDS: ${GAPGPT_TIMEOUT_SECONDS:-90}
+      GAPGPT_MAX_RETRIES: ${GAPGPT_MAX_RETRIES:-3}
+      GAPGPT_RETRY_BACKOFF_SECONDS: ${GAPGPT_RETRY_BACKOFF_SECONDS:-5.0}
+      GAPGPT_MAX_TOKENS: ${GAPGPT_MAX_TOKENS:-4096}
       AVALAI_API_KEY: ${AVALAI_API_KEY:-}
-      AVALAI_ENDPOINT: ${AVALAI_ENDPOINT:-https://api.avalai.ir/v1}
-      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-v4.1-flash}
+      AVALAI_ENDPOINT: ${AVALAI_ENDPOINT:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_ENDPOINT: ${DEEPSEEK_ENDPOINT:-}
+      DEEPSEEK_API_STYLE: ${DEEPSEEK_API_STYLE:-chat_completions}
+      DEEPSEEK_REASONING_EFFORT: ${DEEPSEEK_REASONING_EFFORT:-none}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-}
+      DEEPSEEK_TIMEOUT_SECONDS: ${DEEPSEEK_TIMEOUT_SECONDS:-45}
+      DEEPSEEK_MAX_RETRIES: ${DEEPSEEK_MAX_RETRIES:-2}
+      DEEPSEEK_RETRY_BACKOFF_SECONDS: ${DEEPSEEK_RETRY_BACKOFF_SECONDS:-1.0}
+      DEEPSEEK_MAX_TOKENS: ${DEEPSEEK_MAX_TOKENS:-4096}
       EMBEDDING_MODEL_NAME: ${EMBEDDING_MODEL_NAME:-sentence-transformers/all-MiniLM-L6-v2}
       EMBEDDING_MODEL_REVISION: ${EMBEDDING_MODEL_REVISION:-1110a243fdf4706b3f48f1d95db1a4f5529b4d41}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-sentence-transformers}
+      EMBEDDING_DIMENSION: ${EMBEDDING_DIMENSION:-384}
+      EMBEDDING_DEVICE: ${EMBEDDING_DEVICE:-cpu}
+      EMBEDDING_BATCH_SIZE: ${EMBEDDING_BATCH_SIZE:-32}
+      EMBEDDING_MAX_RETRIES: ${EMBEDDING_MAX_RETRIES:-3}
+      EMBEDDING_RETRY_DELAY_SECONDS: ${EMBEDDING_RETRY_DELAY_SECONDS:-1.0}
+      RETRIEVAL_DEFAULT_TOP_K: ${RETRIEVAL_DEFAULT_TOP_K:-6}
+      RETRIEVAL_MAX_TOP_K: ${RETRIEVAL_MAX_TOP_K:-25}
+      WORKFLOW_MIN_RELEVANCE: ${WORKFLOW_MIN_RELEVANCE:-0.35}
+      WORKFLOW_DB_STATEMENT_TIMEOUT_MS: ${WORKFLOW_DB_STATEMENT_TIMEOUT_MS:-15000}
+      HF_HUB_CACHE: /app/data/embedding-cache
+      HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}
       GMAIL_REPORTING_ENABLED: ${GMAIL_REPORTING_ENABLED:-false}
       GMAIL_REDIRECT_URI: ${GMAIL_REDIRECT_URI:-http://127.0.0.1:8000/api/audit/email/callback}
       GMAIL_TOKEN_ENCRYPTION_KEY: ${GMAIL_TOKEN_ENCRYPTION_KEY:-}
+      GMAIL_TIMEOUT_SECONDS: ${GMAIL_TIMEOUT_SECONDS:-10}
+      GMAIL_MAX_REPORTS_PER_HOUR: ${GMAIL_MAX_REPORTS_PER_HOUR:-5}
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -49,6 +82,7 @@ services:
         condition: service_healthy
     volumes:
       - ./reports:/app/reports
+      - ./data/embedding-cache:/app/data/embedding-cache
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
       interval: 15s
@@ -72,4 +106,4 @@ services:
       retries: 5
 
 volumes:
-  mindevidence_pgdata:
+  neurorecovery_pgdata:

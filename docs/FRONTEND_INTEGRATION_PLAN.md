@@ -1,6 +1,6 @@
-# MindEvidence Lab: Frontend Mock-Data Integration Plan (Batch 02 → Batch 03)
+# NeuroRecovery Lab: Frontend Mock-Data Integration Plan (Batch 02 → Batch 03)
 
-This document specifies the migration plan to transition the MindEvidence Lab frontend from static in-memory mock data (`frontend/js/mockData.js`) to dynamic API endpoints powered by the PostgreSQL `patient_data` relational schema.
+This document specifies the migration plan to transition the NeuroRecovery Lab frontend from static in-memory mock data (`frontend/js/mockData.js`) to dynamic API endpoints powered by the PostgreSQL `patient_data` relational schema.
 
 > **Status:** The PostgreSQL data model and seed dataset are fully implemented and verified in Batch 02. The REST API endpoints will be built in **Batch 03 (FastAPI Backend)**. The frontend will not be modified to call live endpoints until Batch 03.
 

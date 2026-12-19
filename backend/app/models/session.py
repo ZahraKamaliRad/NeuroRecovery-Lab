@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Session & Message Models (Batch 03)
+NeuroRecovery Lab - Session & Message Models (Batch 03)
 Development-only access policy:
 Until Google OAuth authentication is introduced in Batch 04, all sessions
 use a default development user identity ('dev-student-user').

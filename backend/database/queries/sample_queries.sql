@@ -1,5 +1,5 @@
 -- ============================================================================
--- MindEvidence Lab - Sample SQL Queries (Batch 02)
+-- NeuroRecovery Lab - Sample SQL Queries (Batch 02)
 -- Description: Core queries for retrieving synthetic patient profiles, chronological
 --              timelines, risk factors, previous interventions, and RAG context.
 -- Schema: patient_data

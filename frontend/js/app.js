@@ -1,12 +1,13 @@
 /**
- * MindEvidence Lab - Main Application Entry Point (Batch 04)
+ * NeuroRecovery Lab - Main Application Entry Point (Batch 04)
  * Orchestrates views, controls, Google OAuth authentication flow, and session security.
  */
 
 import { store } from "./state.js";
-import { PatientView } from "./patientView.js";
-import { ChatView } from "./chatView.js";
-import { EvidenceView } from "./evidenceView.js";
+import { apiClient } from "./apiClient.js";
+import { PatientView } from "./patientView.js?v=2";
+import { ChatView } from "./chatView.js?v=3";
+import { EvidenceView } from "./evidenceView.js?v=2";
 import { TimelineView } from "./timelineView.js";
 
 class App {
@@ -20,8 +21,9 @@ class App {
     // Load initial data
     store.loadPatientsFromApi();
     store.checkAuthStatus();
+    this.checkLocalSetup();
 
-    console.info("MindEvidence Lab frontend initialized (Batch 04 with Google OAuth 2.0).");
+    console.info("NeuroRecovery Lab frontend initialized.");
   }
 
   handleOAuthRedirectParams() {
@@ -70,6 +72,25 @@ class App {
     this.renderAuthUI(store.state.currentUser);
   }
 
+  async checkLocalSetup() {
+    const indicator = document.getElementById("local-service-status");
+    try {
+      const health = await apiClient.checkHealth();
+      this.googleOAuthConfigured = health.google_oauth_configured;
+      this.renderAuthUI(store.state.currentUser);
+      if (indicator) {
+        const corpusStatus = health.retrieval_corpus_ready ? "Corpus ready · pgvector" : "Corpus not indexed";
+        indicator.textContent = health.deepseek_configured ? corpusStatus : `${corpusStatus} · Model key required`;
+        indicator.closest(".semantic-search-status")?.classList.toggle("setup-incomplete", !health.retrieval_corpus_ready || !health.deepseek_configured);
+      }
+    } catch {
+      if (indicator) {
+        indicator.textContent = "Local API unavailable";
+        indicator.closest(".semantic-search-status")?.classList.add("setup-incomplete");
+      }
+    }
+  }
+
   renderAuthUI(user) {
     if (!this.authContainer) return;
 
@@ -112,6 +133,16 @@ class App {
 
       const signinBtn = this.authContainer.querySelector("#google-signin-btn");
       signinBtn?.addEventListener("click", () => store.loginWithGoogle());
+      const unavailable = this.googleOAuthConfigured === false;
+      const authDescription = document.getElementById("chat-auth-description");
+      if (signinBtn) {
+        signinBtn.disabled = unavailable;
+        if (unavailable) signinBtn.title = "Configure optional Google OAuth in the local environment";
+      }
+      if (this.chatSignInBtn) this.chatSignInBtn.disabled = unavailable;
+      if (authDescription && unavailable) {
+        authDescription.textContent = "Guest mode · Google sign-in is optional. Configure Google OAuth in the local environment to enable it.";
+      }
 
       // Show unauthenticated prompt in chat
       this.chatAuthPrompt?.classList.remove("hidden");
@@ -119,22 +150,7 @@ class App {
   }
 
   initControls() {
-    // 1. Source Mode Buttons (RAG, General, Both)
-    const modeButtons = document.querySelectorAll(".mode-selector-btn");
-    modeButtons.forEach(btn => {
-      btn.addEventListener("click", () => {
-        const mode = btn.getAttribute("data-mode");
-        modeButtons.forEach(b => {
-          b.classList.remove("active");
-          b.setAttribute("aria-pressed", "false");
-        });
-        btn.classList.add("active");
-        btn.setAttribute("aria-pressed", "true");
-        store.setSourceMode(mode);
-      });
-    });
-
-    // 2. Testing / Demonstration Controls
+    // Testing / Demonstration Controls
     const toggleErrorBtn = document.getElementById("demo-toggle-error");
     if (toggleErrorBtn) {
       toggleErrorBtn.addEventListener("click", () => {
@@ -236,5 +252,5 @@ class App {
 
 // Bootstrap app on DOMContentLoaded
 document.addEventListener("DOMContentLoaded", () => {
-  window.__MindEvidenceApp = new App();
+  window.__NeuroRecoveryApp = new App();
 });

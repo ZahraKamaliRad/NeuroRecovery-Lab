@@ -1,4 +1,4 @@
--- Remove MindEvidence semantic retrieval objects. Keep the shared vector extension.
+-- Remove NeuroRecovery semantic retrieval objects. Keep the shared vector extension.
 DROP TRIGGER IF EXISTS trg_research_chunks_embedding_profile ON research_chunks;
 DROP FUNCTION IF EXISTS enforce_retrieval_embedding_profile();
 DROP TABLE IF EXISTS research_chunk_topics CASCADE;

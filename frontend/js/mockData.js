@@ -1,5 +1,5 @@
 /**
- * MindEvidence Lab - Mock Data Module
+ * NeuroRecovery Lab - Mock Data Module
  * Educational, RAG-based research assistant for psychology students.
  * All patient records are synthetic and for pedagogical purposes only.
  */

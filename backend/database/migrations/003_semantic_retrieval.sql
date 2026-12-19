@@ -1,4 +1,4 @@
--- MindEvidence Lab - pgvector semantic retrieval schema (384 dimensions).
+-- NeuroRecovery Lab - pgvector semantic retrieval schema (384 dimensions).
 -- Exact cosine scans are used for the small classroom corpus; B-tree indexes
 -- support source and topic filtering without approximate-neighbor recall loss.
 

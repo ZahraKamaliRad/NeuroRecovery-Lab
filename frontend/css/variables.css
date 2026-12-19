@@ -1,68 +1,74 @@
 /**
- * MindEvidence Lab - Design Tokens & CSS Variables
- * Professional, academic clinical research workspace aesthetic.
+ * NeuroRecovery Lab - Design Tokens & CSS Variables
+ * Dark research workspace with separate visual cues for evidence, models, and cases.
  */
 
 :root {
+  color-scheme: dark;
   /* Color Palette - Neutrals */
-  --bg-app: #f8fafc;
-  --bg-surface: #ffffff;
-  --bg-surface-alt: #f1f5f9;
-  --bg-surface-subtle: #f8fafc;
+  --bg-app: #0a1119;
+  --bg-surface: #121d28;
+  --bg-surface-alt: #1b2a38;
+  --bg-surface-subtle: #0f1822;
+  --bg-raised: #172534;
   
-  --border-light: #e2e8f0;
-  --border-medium: #cbd5e1;
-  --border-focus: #3b82f6;
+  --border-light: #283a4b;
+  --border-medium: #405469;
+  --border-focus: #89b5ff;
 
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-tertiary: #64748b;
-  --text-muted: #94a3b8;
-  --text-on-dark: #ffffff;
+  --text-primary: #f1f6fc;
+  --text-secondary: #b8c9da;
+  --text-tertiary: #98adc1;
+  --text-muted: #8198ae;
+  --text-on-dark: #f1f6fc;
+  --text-on-accent: #102033;
 
   /* Primary Brand & Clinical Navy */
-  --color-primary: #1e3a8a;
-  --color-primary-hover: #172554;
-  --color-primary-light: #eff6ff;
-  --color-primary-border: #bfdbfe;
+  --color-primary: #91baff;
+  --color-primary-hover: #b2ceff;
+  --color-primary-light: #1a304a;
+  --color-primary-border: #3b5f89;
+  --color-primary-dark: #b2ceff;
 
   /* Grounded Research Evidence (Teal / Forest) */
-  --color-evidence: #065f46;
-  --color-evidence-light: #ecfdf5;
-  --color-evidence-border: #a7f3d0;
-  --color-evidence-accent: #059669;
+  --color-evidence: #8de6ca;
+  --color-evidence-light: #132d2b;
+  --color-evidence-border: #31574f;
+  --color-evidence-accent: #6bd9b5;
 
   /* Synthetic Patient Facts (Amber / Warm Slate) */
-  --color-fact: #92400e;
-  --color-fact-light: #fffbeb;
-  --color-fact-border: #fde68a;
-  --color-fact-badge: #d97706;
+  --color-fact: #ecc28b;
+  --color-fact-light: #30271f;
+  --color-fact-border: #5b4530;
+  --color-fact-badge: #e4ad67;
 
   /* Model Interpretation (Indigo) */
-  --color-model: #3730a3;
-  --color-model-light: #eef2ff;
-  --color-model-border: #c7d2fe;
-  --color-model-tag: #4f46e5;
+  --color-model: #cabaff;
+  --color-model-light: #25243b;
+  --color-model-border: #51486f;
+  --color-model-tag: #bca7ff;
 
   /* Status Colors */
-  --color-success: #15803d;
-  --color-success-bg: #f0fdf4;
-  --color-warning: #b45309;
-  --color-warning-bg: #fffbeb;
-  --color-error: #b91c1c;
-  --color-error-bg: #fef2f2;
-  --color-info: #0369a1;
-  --color-info-bg: #f0f9ff;
+  --color-success: #91e6b7;
+  --color-success-bg: #14332a;
+  --color-warning: #f0c283;
+  --color-warning-bg: #32271a;
+  --color-error: #ffaaaa;
+  --color-error-bg: #361f29;
+  --color-error-border: #75434c;
+  --color-error-strong: #512932;
+  --color-info: #a2c7ff;
+  --color-info-bg: #172e48;
 
   /* Typography */
-  --font-family-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-family-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-family-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+  --font-family-mono: "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --font-size-xs: 0.75rem;    /* 12px */
-  --font-size-sm: 0.8125rem;  /* 13px */
-  --font-size-base: 0.875rem; /* 14px */
-  --font-size-md: 0.9375rem;  /* 15px */
-  --font-size-lg: 1.0625rem;  /* 17px */
+  --font-size-sm: 0.875rem;   /* 14px */
+  --font-size-base: 0.9375rem; /* 15px */
+  --font-size-md: 1rem;       /* 16px */
+  --font-size-lg: 1.125rem;   /* 18px */
   --font-size-xl: 1.25rem;    /* 20px */
   --font-size-2xl: 1.5rem;    /* 24px */
 
@@ -81,17 +87,18 @@
   --space-8: 2rem;
 
   /* Border Radius */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 13px;
+  --radius-xl: 17px;
   --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
-  --shadow-drawer: -4px 0 24px rgba(0, 0, 0, 0.12);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.14);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.22);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.42);
+  --shadow-drawer: -16px 0 56px rgba(0, 0, 0, 0.38);
+  --shadow-focus: 0 0 0 3px rgba(145, 186, 255, 0.19);
 
   /* Transitions */
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);

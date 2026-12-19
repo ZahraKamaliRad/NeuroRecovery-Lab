@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - Common Pydantic v2 Schemas (Batch 03)
+NeuroRecovery Lab - Common Pydantic v2 Schemas (Batch 03)
 Standard healthcheck, error, and pagination models.
 """
 

@@ -1,4 +1,4 @@
-# MindEvidence Lab: Project Spec
+# NeuroRecovery Lab: Project Spec
 
 ## Purpose
 An educational, RAG-based research assistant for psychology students who study addiction treatment. Students explore 10 synthetic patient cases and ask questions that are answered from a small corpus of authorized research documents, with traceable citations.
@@ -21,14 +21,14 @@ This is a teaching tool, not a clinical one: it does not diagnose, prescribe, or
 - Backend: Python, FastAPI, Pydantic v2, SQLAlchemy 2.x, Alembic.
 - Database: PostgreSQL with pgvector.
 - Authentication: Google OAuth 2.0 / OpenID Connect with a backend session cookie.
-- Retrieval: PDF ingestion (PyMuPDF), chunks of about 400-700 tokens, sentence-transformers/all-MiniLM-L6-v2 embeddings, cosine search.
+- Retrieval: PDF ingestion (pdfplumber), chunks of up to 160 words with 30 words of overlap, sentence-transformers/all-MiniLM-L6-v2 embeddings, cosine search.
 - LLM: the DeepSeek API, called only from the backend, behind a provider interface.
 - Orchestration: a LangGraph workflow with typed state.
 - Observability: structured audit events in PostgreSQL, linked by correlation IDs.
 
 ## Data
 - Patients: 10 fictional adult cases (alcohol, cannabis, opioids, stimulants, behavioral addictions) with consistent timelines. No real people or records.
-- Research corpus: WHO mhGAP Guideline (2023), NIDA Principles of Drug Addiction Treatment, WHO mhGAP Intervention Guide v2.0, and a Cochrane review on alcohol use disorder (2025).
+- Research corpus: WHO mhGAP Guideline (2023), NIDA Principles of Drug Addiction Treatment, and a Cochrane review on alcohol use disorder (2025).
 - Patient facts, research evidence, and model interpretations are always kept and shown separately.
 
 ## Ground rules

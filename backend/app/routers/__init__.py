@@ -1,5 +1,5 @@
 """
-MindEvidence Lab - API Routers Registry (Batch 03)
+NeuroRecovery Lab - API Routers Registry (Batch 03)
 """
 
 from backend.app.routers.health import router as health_router
