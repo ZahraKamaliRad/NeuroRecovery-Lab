@@ -38,7 +38,7 @@ def get_health() -> HealthResponse:
         app_env=settings.APP_ENV,
         database_backend=engine.dialect.name,
         retrieval_corpus_ready=corpus_ready,
-        deepseek_configured=bool(settings.DEEPSEEK_API_KEY),
+        deepseek_configured=all((settings.DEEPSEEK_API_KEY.strip(), settings.DEEPSEEK_ENDPOINT.strip(), settings.DEEPSEEK_MODEL.strip())),
         google_oauth_configured=bool(settings.GOOGLE_CLIENT_ID and settings.GOOGLE_CLIENT_SECRET),
         gmail_reporting_configured=bool(settings.GMAIL_REPORTING_ENABLED and settings.GMAIL_TOKEN_ENCRYPTION_KEY),
     )

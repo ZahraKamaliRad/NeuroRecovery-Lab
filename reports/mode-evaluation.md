@@ -4,7 +4,7 @@
 
 The offline suite ran from a clean snapshot of the publishable files, without `.env`, the source PDFs or a cached embedding model. It completed 77 tests (76 passed and the live PostgreSQL test skipped). The separate live PostgreSQL/pgvector integration test then passed against the indexed local corpus using a deterministic model adapter, confirming that retrieved passages, citation IDs and PDF source references still flow through the workflow.
 
-The redesigned frontend was built and run in Docker. Browser checks confirmed ten API-backed synthetic cases, the first-run guide, all three mode selectors, the dossier and timeline, collapsible claims/execution trace using a controlled response fixture, and a 390-pixel mobile layout without horizontal overflow. The README screenshots show the running local workspace and a fictional case dossier.
+The redesigned frontend was built and run in Docker. Browser checks confirmed ten API-backed synthetic cases, the first-run guide, all three mode selectors, the dossier and timeline, collapsible claims/execution trace using a controlled response fixture, and a 390-pixel mobile layout without horizontal overflow.
 
 The three-mode live GapGPT comparison below remains the verified remote-generation result. During the release check, a new Both-mode request did not complete within the browser's 220-second observation window. The full API image rebuild was also interrupted while downloading the CPU PyTorch wheel, so the existing previously built API image was used with the updated Compose settings. All Docker services became healthy. CI is configured for push and pull-request validation but has not yet been executed by GitHub.
 

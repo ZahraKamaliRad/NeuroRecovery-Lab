@@ -74,7 +74,7 @@ npx serve .
 - [x] **Clear Conversation**: Allows students to reset consultation history for the active patient.
 
 ### 4. Source Modes
-- [x] **RAG (Corpus Grounded)**: DeepSeek answers grounded in retrieved chunks from WHO mhGAP, NIDA Principles, and Cochrane Reviews, complete with inline clickable citation pills.
+- [x] **RAG (Corpus Grounded)**: Model-generated answers grounded in retrieved chunks from WHO mhGAP, NIDA Principles and Cochrane Reviews, with clickable citations.
 - [x] **General Knowledge**: Answers rely on parametric model memory without corpus retrieval. Evidence Inspector displays an informative inactive state.
 - [x] **Both (Dual View)**: Renders a synchronized comparison view with both RAG Grounded Synthesis and Parametric General Knowledge side-by-side.
 

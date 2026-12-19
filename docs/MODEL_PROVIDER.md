@@ -1,24 +1,24 @@
-# Model provider integration
+# Model provider configuration
 
-NeuroRecovery Lab calls the configured model through GapGPT's OpenAI-compatible Responses API or AvalAI's Chat Completions API from FastAPI only. The browser sends the question, selected mode, optional retrieval filters, and (when opted in) a clearly labelled synthetic teaching-case summary. The model API key stays in the backend.
+NeuroRecovery Lab calls the configured OpenAI-compatible model provider from FastAPI. Both Responses and Chat Completions APIs are supported when the selected model accepts JSON-object output. The browser sends the question, selected mode, optional retrieval filters, and any opted-in synthetic teaching case. The API key remains in the backend.
 
 ## Configure locally
 
-For GapGPT, add these values to the repository root `.env` file. Replace the blank key with your own GapGPT API key:
+In the repository root `.env` file, fill in your provider's key, base URL and model identifier.
 
 ```dotenv
-GAPGPT_API_KEY=
-GAPGPT_ENDPOINT=https://api.gapgpt.ir/v1
-MODEL_NAME=gpt-4o-mini
-GAPGPT_API_STYLE=responses
-GAPGPT_REASONING_EFFORT=none
-GAPGPT_TIMEOUT_SECONDS=90
-GAPGPT_MAX_RETRIES=3
-GAPGPT_RETRY_BACKOFF_SECONDS=5.0
-GAPGPT_MAX_TOKENS=4096
+LLM_API_KEY=
+LLM_BASE_URL=
+LLM_MODEL=
+LLM_API_STYLE=chat_completions
+LLM_REASONING_EFFORT=
+LLM_TIMEOUT_SECONDS=90
+LLM_MAX_RETRIES=3
+LLM_RETRY_BACKOFF_SECONDS=5.0
+LLM_MAX_TOKENS=4096
 ```
 
-The backend sends requests to `https://api.gapgpt.ir/v1/responses`, with the configured model ID and reasoning effort. It reads the returned text and validates the expected JSON object. To use the previous AvalAI integration, clear `GAPGPT_API_KEY` and `GAPGPT_ENDPOINT`, set `DEEPSEEK_API_STYLE=chat_completions`, `AVALAI_ENDPOINT=https://api.avalai.ir/v1`, `DEEPSEEK_MODEL=deepseek-v4.1-flash`, and provide your AvalAI key in `AVALAI_API_KEY`.
+Use an API base URL reachable from the backend container. Select `responses` or `chat_completions` according to your provider's documentation. Leave the reasoning effort blank unless the chosen Responses model supports that parameter. The backend appends the corresponding API operation and validates the returned JSON object. Existing installations using legacy provider variables remain supported. When generic provider values are supplied, they take precedence.
 
 The API returns sanitized errors. Retries cover timeouts, transport failures, HTTP 408, 409, 425, 429, and server errors, with exponential delays and support for numeric `Retry-After` values. Keep keys in the backend `.env` file. After changing provider settings in Docker, recreate the API service so it receives the updated environment.
 

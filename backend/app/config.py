@@ -99,17 +99,21 @@ class Settings:
         max(int(os.getenv("WORKFLOW_DB_STATEMENT_TIMEOUT_MS", "15000")), 1000), 120000
     )
 
-    # OpenAI-compatible DeepSeek providers, including GapGPT Responses API.
-    # AvalAI settings remain available for existing Chat Completions setups.
-    # These settings are backend-only and never exposed to browser code.
+    # Provider-neutral settings for OpenAI-compatible endpoints.
+    # Legacy environment names remain supported for existing installations.
+    _llm_selected: bool = bool(os.getenv("LLM_API_KEY") or os.getenv("LLM_BASE_URL") or os.getenv("LLM_MODEL"))
     _gapgpt_selected: bool = bool(os.getenv("GAPGPT_API_KEY") or os.getenv("GAPGPT_ENDPOINT"))
-    _provider_prefix: str = "GAPGPT" if _gapgpt_selected else "DEEPSEEK"
+    _provider_prefix: str = "LLM" if _llm_selected else ("GAPGPT" if _gapgpt_selected else "DEEPSEEK")
     DEEPSEEK_API_STYLE: str = (
         os.getenv(f"{_provider_prefix}_API_STYLE")
-        or ("responses" if _gapgpt_selected else "chat_completions")
+        or ("responses" if _provider_prefix == "GAPGPT" else "chat_completions")
     ).strip().lower()
-    DEEPSEEK_REASONING_EFFORT: str = (os.getenv(f"{_provider_prefix}_REASONING_EFFORT") or "none").strip().lower()
-    if _gapgpt_selected:
+    DEEPSEEK_REASONING_EFFORT: str = (os.getenv(f"{_provider_prefix}_REASONING_EFFORT") or ("" if _llm_selected else "none")).strip().lower()
+    if _llm_selected:
+        DEEPSEEK_API_KEY: str = os.getenv("LLM_API_KEY", "")
+        DEEPSEEK_ENDPOINT: str = os.getenv("LLM_BASE_URL", "")
+        DEEPSEEK_MODEL: str = os.getenv("LLM_MODEL", "")
+    elif _gapgpt_selected:
         DEEPSEEK_API_KEY: str = os.getenv("GAPGPT_API_KEY", "")
         DEEPSEEK_ENDPOINT: str = os.getenv("GAPGPT_ENDPOINT") or "https://api.gapgpt.ir/v1"
         DEEPSEEK_MODEL: str = os.getenv("MODEL_NAME") or "gapgpt/deepseek-v4.1-flash"
@@ -121,10 +125,10 @@ class Settings:
         DEEPSEEK_API_KEY = os.getenv("AVALAI_API_KEY") or os.getenv("DEEPSEEK_API_KEY", "")
         DEEPSEEK_ENDPOINT = os.getenv("AVALAI_ENDPOINT") or os.getenv("DEEPSEEK_ENDPOINT") or "https://api.avalai.ir/v1"
         DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL") or "deepseek-v4.1-flash"
-    DEEPSEEK_TIMEOUT_SECONDS: float = min(max(float(os.getenv(f"{_provider_prefix}_TIMEOUT_SECONDS") or ("90" if _gapgpt_selected else "45")), 1.0), 120.0)
-    DEEPSEEK_MAX_RETRIES: int = min(max(int(os.getenv(f"{_provider_prefix}_MAX_RETRIES") or ("3" if _gapgpt_selected else "2")), 0), 5)
+    DEEPSEEK_TIMEOUT_SECONDS: float = min(max(float(os.getenv(f"{_provider_prefix}_TIMEOUT_SECONDS") or ("90" if _provider_prefix != "DEEPSEEK" else "45")), 1.0), 120.0)
+    DEEPSEEK_MAX_RETRIES: int = min(max(int(os.getenv(f"{_provider_prefix}_MAX_RETRIES") or ("3" if _provider_prefix != "DEEPSEEK" else "2")), 0), 5)
     DEEPSEEK_RETRY_BACKOFF_SECONDS: float = min(
-        max(float(os.getenv(f"{_provider_prefix}_RETRY_BACKOFF_SECONDS") or ("5.0" if _gapgpt_selected else "1.0")), 0.0), 10.0
+        max(float(os.getenv(f"{_provider_prefix}_RETRY_BACKOFF_SECONDS") or ("5.0" if _provider_prefix != "DEEPSEEK" else "1.0")), 0.0), 10.0
     )
     DEEPSEEK_MAX_TOKENS: int = int(os.getenv(f"{_provider_prefix}_MAX_TOKENS") or "4096")
 

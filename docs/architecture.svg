@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title description">
+  <title id="title">NeuroRecovery Lab system architecture</title>
+  <desc id="description">Local PDF ingestion extracts text and embeds chunks in PostgreSQL with pgvector. A browser sends a question to FastAPI and LangGraph. LangGraph validates the question, chooses whether to retrieve evidence, obtains a structured answer from the configured model provider, validates citations and returns the result to the browser. Synthetic cases and session data are stored locally.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="#91a9c2"/></marker>
+    <marker id="green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="#59d3ba"/></marker>
+    <marker id="purple" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="#b9a5ff"/></marker>
+    <style>
+      text { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; fill: #eaf3ff; }
+      .title { font-size: 30px; font-weight: 750; letter-spacing: -.5px; }
+      .subtitle { font-size: 15px; fill: #a7bbcf; }
+      .label { font-size: 13px; font-weight: 700; fill: #a7bbcf; letter-spacing: 1.2px; }
+      .node-title { font-size: 17px; font-weight: 700; }
+      .caption { font-size: 13px; fill: #b7c8da; }
+      .small { font-size: 12px; fill: #a7bbcf; }
+      .teal { fill: #76dfc7; }
+      .violet { fill: #cabaff; }
+      .line { fill: none; stroke: #91a9c2; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+      .data { fill: none; stroke: #59d3ba; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#green); }
+      .model { fill: none; stroke: #b9a5ff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#purple); }
+      .card { fill: #1b2b3b; stroke: #3a526a; stroke-width: 1.3; }
+      .research-card { fill: #173a39; stroke: #3c8177; stroke-width: 1.4; }
+      .output-card { fill: #263249; stroke: #657f9d; stroke-width: 1.4; }
+    </style>
+  </defs>
+  <rect width="1200" height="760" rx="22" fill="#0c1521"/>
+  <text x="34" y="46" class="title">NeuroRecovery Lab</text>
+  <text x="34" y="72" class="subtitle">System architecture · Local research workspace</text>
+  <rect x="1015" y="29" width="150" height="37" rx="18" fill="#173a39" stroke="#3c8177"/>
+  <circle cx="1035" cy="47" r="5" fill="#59d3ba"/>
+  <text x="1049" y="52" font-size="13" font-weight="650" class="teal">Docker Compose</text>
+
+  <!-- Local corpus preparation -->
+  <rect x="32" y="98" width="302" height="620" rx="17" fill="#111f2c" stroke="#2e455b"/>
+  <text x="52" y="130" class="label">CORPUS INGESTION</text>
+  <rect x="54" y="151" width="258" height="83" rx="12" class="card"/>
+  <g transform="translate(70 171)" fill="none" stroke="#81bbf1" stroke-width="1.8" stroke-linejoin="round"><path d="M0 0h19l9 9v32H0Z"/><path d="M19 0v9h9M6 17h16M6 23h16M6 29h10"/></g>
+  <text x="110" y="178" class="node-title">Research PDFs</text>
+  <text x="110" y="199" class="caption">WHO · NIDA · Cochrane</text>
+  <text x="110" y="216" class="small">Local source files</text>
+  <path d="M183 234V270" class="line"/>
+
+  <rect x="54" y="271" width="258" height="83" rx="12" class="card"/>
+  <g transform="translate(70 294)" fill="none" stroke="#81bbf1" stroke-width="1.8"><rect width="27" height="9" rx="2"/><rect y="14" width="27" height="9" rx="2"/><rect y="28" width="27" height="9" rx="2"/></g>
+  <text x="110" y="298" class="node-title">Extract &amp; chunk</text>
+  <text x="110" y="320" class="caption">Text, page and section</text>
+  <text x="110" y="337" class="small">Ingestion CLI</text>
+  <path d="M183 354V390" class="line"/>
+
+  <rect x="54" y="391" width="258" height="83" rx="12" class="research-card"/>
+  <g transform="translate(71 413)" fill="#76dfc7"><circle cx="4" cy="4" r="4"/><circle cx="16" cy="4" r="4"/><circle cx="28" cy="4" r="4"/><circle cx="4" cy="16" r="4"/><circle cx="16" cy="16" r="4"/><circle cx="28" cy="16" r="4"/><circle cx="4" cy="28" r="4"/><circle cx="16" cy="28" r="4"/><circle cx="28" cy="28" r="4"/></g>
+  <text x="110" y="418" class="node-title teal">Local embedding</text>
+  <text x="110" y="440" class="caption">MiniLM · 384 dimensions</text>
+  <text x="110" y="457" class="small">Sentence Transformers</text>
+  <path d="M183 474V524" class="data"/>
+
+  <rect x="54" y="525" width="258" height="154" rx="14" class="research-card"/>
+  <g transform="translate(72 545)" fill="none" stroke="#76dfc7" stroke-width="1.8"><ellipse cx="16" cy="7" rx="16" ry="7"/><path d="M0 7v29c0 4 7 7 16 7s16-3 16-7V7M0 21c0 4 7 7 16 7s16-3 16-7"/></g>
+  <text x="117" y="554" class="node-title teal">PostgreSQL</text>
+  <text x="117" y="575" class="caption">pgvector + SQL</text>
+  <path d="M69 598H296" stroke="#3c8177"/>
+  <text x="71" y="618" class="caption">Indexed passages &amp; vectors</text>
+  <text x="71" y="640" class="caption">Synthetic cases</text>
+  <text x="71" y="662" class="caption">Sessions &amp; audit events</text>
+
+  <!-- Local application and runtime graph -->
+  <rect x="350" y="98" width="618" height="620" rx="17" fill="#111f2c" stroke="#2e455b"/>
+  <text x="370" y="130" class="label">QUESTION &amp; ANSWER WORKFLOW</text>
+  <rect x="374" y="151" width="254" height="74" rx="12" class="card"/>
+  <g transform="translate(388 169)" fill="none" stroke="#81bbf1" stroke-width="1.8"><rect width="31" height="24" rx="3"/><path d="M0 6h31M6 30h19M15.5 24v6"/></g>
+  <text x="430" y="178" class="node-title">Browser UI</text>
+  <text x="430" y="198" class="caption">Question, mode, evidence</text>
+  <path d="M628 188H690" class="line" marker-start="url(#arrow)"/>
+  <text x="659" y="178" class="small" text-anchor="middle">HTTP/SSE</text>
+  <rect x="690" y="151" width="254" height="74" rx="12" class="card"/>
+  <g transform="translate(706 166)" fill="none" stroke="#81bbf1" stroke-width="2" stroke-linecap="round"><path d="M16 0 4 18h10l-3 15 18-21H17Z"/></g>
+  <text x="748" y="178" class="node-title">FastAPI</text>
+  <text x="748" y="198" class="caption">API, OAuth &amp; audit services</text>
+  <rect x="374" y="272" width="570" height="421" rx="14" fill="#142435" stroke="#4b627b" stroke-dasharray="5 5"/>
+  <rect x="391" y="261" width="124" height="25" rx="12" fill="#263951" stroke="#4b627b"/>
+  <text x="453" y="278" text-anchor="middle" font-size="13" font-weight="700">LANGGRAPH</text>
+  <path d="M817 225V253H540V309" class="line"/>
+
+  <rect x="400" y="310" width="223" height="67" rx="10" class="card"/>
+  <text x="416" y="336" class="node-title">Validate &amp; classify</text>
+  <text x="416" y="357" class="caption">Intent and optional case</text>
+  <path d="M623 343H678" class="line"/>
+  <rect x="678" y="310" width="240" height="67" rx="10" class="card"/>
+  <text x="694" y="336" class="node-title">Decide retrieval</text>
+  <text x="694" y="357" class="caption">Mode and question intent</text>
+
+  <path d="M798 377V400H512V432" class="data"/>
+  <text x="522" y="395" class="small teal">Research retrieval needed</text>
+  <path d="M798 377V432" class="line"/>
+  <text x="809" y="417" class="small">Skip retrieval</text>
+
+  <rect x="400" y="432" width="223" height="76" rx="10" class="research-card"/>
+  <text x="416" y="457" class="node-title teal">Retrieve &amp; assess</text>
+  <text x="416" y="478" class="caption">Query embedding, cosine</text>
+  <text x="416" y="495" class="small">search and evidence coverage</text>
+  <path d="M312 585H363V470H400" class="data" marker-start="url(#green)"/>
+  <path d="M623 470H678" class="data"/>
+  <rect x="678" y="432" width="240" height="76" rx="10" class="card"/>
+  <text x="694" y="457" class="node-title">Generate answer</text>
+  <text x="694" y="478" class="caption">Structured model output</text>
+  <text x="694" y="495" class="small">Evidence and/or model knowledge</text>
+
+  <path d="M798 508V551" class="line"/>
+  <rect x="678" y="551" width="240" height="75" rx="10" class="card"/>
+  <text x="694" y="577" class="node-title">Validate citations</text>
+  <text x="694" y="598" class="caption">Check source identifiers</text>
+  <text x="694" y="615" class="small">against retrieved evidence</text>
+  <path d="M678 589H623" class="line"/>
+  <rect x="400" y="551" width="223" height="75" rx="10" class="output-card"/>
+  <text x="416" y="577" class="node-title">Return result</text>
+  <text x="416" y="598" class="caption">Answer, sources, trace</text>
+  <text x="416" y="615" class="small">Streamed through FastAPI</text>
+  <text x="399" y="663" class="small">Patient facts and activity records are stored in the local database.</text>
+
+  <!-- Configurable external or local model endpoint -->
+  <rect x="984" y="387" width="184" height="166" rx="15" fill="#231f3c" stroke="#7766aa" stroke-width="1.4"/>
+  <text x="1000" y="412" font-size="11.5" font-weight="700" letter-spacing=".8" class="violet">CONFIGURABLE</text>
+  <g transform="translate(1051 427)" fill="none" stroke="#b9a5ff" stroke-width="1.8"><path d="M13 0 26 7v15l-13 7L0 22V7Z"/><path d="m0 7 13 7 13-7M13 14v15"/></g>
+  <text x="1076" y="478" text-anchor="middle" class="node-title violet">LLM provider</text>
+  <text x="1076" y="500" text-anchor="middle" class="caption">OpenAI-compatible</text>
+  <text x="1076" y="518" text-anchor="middle" class="small">Responses / Chat</text>
+  <text x="1076" y="535" text-anchor="middle" class="small">Completions</text>
+  <path d="M918 470H984" class="model" marker-start="url(#purple)"/>
+  <text x="951" y="459" text-anchor="middle" class="small violet">API</text>
+  <text x="1076" y="576" text-anchor="middle" class="small">Chosen by the user</text>
+
+  <line x1="34" y1="739" x2="53" y2="739" stroke="#59d3ba" stroke-width="2.5"/><text x="60" y="743" class="small">Research data</text>
+  <line x1="197" y1="739" x2="216" y2="739" stroke="#91a9c2" stroke-width="2.5"/><text x="223" y="743" class="small">Workflow</text>
+  <line x1="325" y1="739" x2="344" y2="739" stroke="#b9a5ff" stroke-width="2.5"/><text x="351" y="743" class="small">Model API</text>
+</svg>

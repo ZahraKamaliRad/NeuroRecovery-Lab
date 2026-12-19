@@ -22,7 +22,7 @@ This is a teaching tool, not a clinical one: it does not diagnose, prescribe, or
 - Database: PostgreSQL with pgvector.
 - Authentication: Google OAuth 2.0 / OpenID Connect with a backend session cookie.
 - Retrieval: PDF ingestion (pdfplumber), chunks of up to 160 words with 30 words of overlap, sentence-transformers/all-MiniLM-L6-v2 embeddings, cosine search.
-- LLM: the DeepSeek API, called only from the backend, behind a provider interface.
+- LLM: a configurable OpenAI-compatible API, called only from the backend behind a provider interface.
 - Orchestration: a LangGraph workflow with typed state.
 - Observability: structured audit events in PostgreSQL, linked by correlation IDs.
 
@@ -39,7 +39,7 @@ This is a teaching tool, not a clinical one: it does not diagnose, prescribe, or
 
 ## Build plan
 The project is built in ten batches, each described in its own prompt:
-01 Frontend with mock data [Done] · 02 PostgreSQL data model and seed [Done] · 03 FastAPI backend · 04 Google sign-in · 05 Document ingestion · 06 pgvector retrieval · 07 DeepSeek answers with citations · 08 LangGraph orchestration · 09 Observability, audit, and Gmail reports · 10 Integration and classroom demo.
+01 Frontend with mock data [Done] · 02 PostgreSQL data model and seed [Done] · 03 FastAPI backend · 04 Google sign-in · 05 Document ingestion · 06 pgvector retrieval · 07 Model-generated answers with citations · 08 LangGraph orchestration · 09 Observability, audit, and Gmail reports · 10 Integration and classroom demo.
 
 ## Repository layout
 frontend/ · backend/ · data/papers/ · docs/ (this file is docs/SPEC.md)

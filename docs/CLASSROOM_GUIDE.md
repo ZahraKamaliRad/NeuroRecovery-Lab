@@ -3,7 +3,7 @@
 ## Before class
 
 - Start Compose, run migrations via normal startup, and ingest the included source PDFs. Confirm `/api/health` says PostgreSQL connected and corpus ready.
-- Configure Google OAuth with the documented callback and the GapGPT API key (or another configured provider) if the class will use live sign-in/model generation. A moderator can demonstrate a fake-data login only in an explicitly isolated local test setup; do not present it as Google authentication.
+- Configure Google OAuth with the documented callback and the model provider settings if the class will use live sign-in or model generation. A moderator can demonstrate a fake-data login in an explicitly isolated local test setup.
 - Use only one of the ten synthetic patient cases. Confirm the UI labels cases synthetic. Optional Gmail stays disabled unless specifically configured and the signed-in user grants its send permission.
 
 ## Script
@@ -26,13 +26,13 @@
 | PDF ingestion + sentence-transformers | Documents become page-linked chunks and 384-dimensional vectors |
 | pgvector | Similarity search ranks candidate evidence; scores are not truth probabilities |
 | LangGraph | Explicit classification, retrieval, answer, citation validation, and trace states |
-| DeepSeek / GapGPT or AvalAI | Structured generation is an external, fallible provider call |
+| Configured model provider | Structured generation uses the selected provider and can return incorrect claims |
 | Citation validation | Model-supplied source IDs are filtered against returned evidence |
 | Audit log | Reconstructs workflow actions without storing question text or prompts |
 | Optional Gmail | Separate least-scope consent, encrypted token storage, and explicit send action |
 
 ## Known limitations
 
-This is a classroom prototype, not production software or clinically validated decision support. The included documents are a small corpus; OCR and PDF heading extraction can be imperfect; embedding results depend on model version and threshold. The default `main` embedding revision is not immutable unless pinned before ingestion; changing model profile needs corpus rebuild. Similarity cannot establish applicability or evidence certainty. Provider answers may be wrong and are not independently graded. PostgreSQL retrieval is exact cosine scanning for this small corpus, not a tuned approximate index. Google/AvalAI/Gmail live flows require external setup; Gmail is intentionally off by default. The checked-in local SQLite file, if present, is not used as a portable database seed and has no embedded research corpus.
+This classroom prototype is intended for educational use. The research corpus is small, PDF heading extraction can be imperfect, and embedding results depend on model version and threshold. The default embedding revision is pinned before ingestion. Changing the model profile requires a corpus rebuild. Similarity cannot establish applicability or evidence certainty. Provider answers may be wrong and are not independently graded. PostgreSQL retrieval uses exact cosine scanning. Google sign-in, model generation and Gmail require their own configurations. Gmail is disabled by default.
 
 The old browser mock module contained static passages and answer text presented as authorized citations; those were removed because they did not come from the bundled source PDFs. A fresh database seed now catalogs the actual Cochrane PDF identifier `CD015673.pub2`. A pre-existing database is not silently rewritten by the seed loader; rebuild from an empty classroom database to get the corrected catalog metadata.

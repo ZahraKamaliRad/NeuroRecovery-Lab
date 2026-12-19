@@ -1,4 +1,4 @@
-"""Backend-only DeepSeek client for OpenAI-compatible API providers."""
+"""Backend-only client for OpenAI-compatible model providers."""
 
 from __future__ import annotations
 
@@ -38,6 +38,12 @@ class DeepSeekProvider:
                 "Set the API key for the configured backend model provider before requesting an answer.",
                 503,
             )
+        if not settings.DEEPSEEK_ENDPOINT.strip() or not self.model.strip():
+            raise LLMProviderError(
+                "DEEPSEEK_NOT_CONFIGURED",
+                "Set the model provider base URL and model identifier before requesting an answer.",
+                503,
+            )
         api_style = settings.DEEPSEEK_API_STYLE
         if api_style == "responses":
             operation = "responses"
@@ -45,12 +51,13 @@ class DeepSeekProvider:
                 "model": self.model,
                 "instructions": system_prompt,
                 "input": user_prompt,
-                "reasoning": {"effort": settings.DEEPSEEK_REASONING_EFFORT},
                 "text": {"format": {"type": "json_object"}},
                 "max_output_tokens": settings.DEEPSEEK_MAX_TOKENS,
                 "store": False,
                 "stream": False,
             }
+            if settings.DEEPSEEK_REASONING_EFFORT:
+                payload["reasoning"] = {"effort": settings.DEEPSEEK_REASONING_EFFORT}
         elif api_style == "chat_completions":
             operation = "chat/completions"
             payload = {
@@ -66,7 +73,7 @@ class DeepSeekProvider:
         else:
             raise LLMProviderError(
                 "DEEPSEEK_NOT_CONFIGURED",
-                "DEEPSEEK_API_STYLE must be responses or chat_completions.",
+                "The model provider API style must be responses or chat_completions.",
                 503,
             )
         url = _endpoint_url(settings.DEEPSEEK_ENDPOINT, operation)
@@ -102,18 +109,18 @@ class DeepSeekProvider:
                     if attempt + 1 >= attempts:
                         raise LLMProviderError(
                             "DEEPSEEK_CONNECTION_FAILED",
-                            "DeepSeek could not be reached before the configured retry limit.",
+                            "The model provider could not be reached before the configured retry limit.",
                             504 if isinstance(exc, httpx.TimeoutException) else 502,
                         ) from exc
                     time.sleep(settings.DEEPSEEK_RETRY_BACKOFF_SECONDS * (2 ** attempt))
 
             if response is None:
-                raise LLMProviderError("DEEPSEEK_CONNECTION_FAILED", "DeepSeek returned no response.")
+                raise LLMProviderError("DEEPSEEK_CONNECTION_FAILED", "The model provider returned no response.")
             if response.is_error:
                 code = "DEEPSEEK_RATE_LIMITED" if response.status_code == 429 else "DEEPSEEK_UPSTREAM_ERROR"
                 status_code = 503 if response.status_code == 429 or response.status_code >= 500 else 502
                 # Never reflect upstream bodies or headers; they may contain secrets or prompt content.
-                raise LLMProviderError(code, f"DeepSeek request failed (HTTP {response.status_code}).", status_code)
+                raise LLMProviderError(code, f"Model provider request failed (HTTP {response.status_code}).", status_code)
             try:
                 body = response.json()
                 if api_style == "responses":
@@ -136,7 +143,7 @@ class DeepSeekProvider:
             except (ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
                 raise LLMProviderError(
                     "DEEPSEEK_INVALID_RESPONSE",
-                    "DeepSeek returned an empty, truncated, or invalid JSON response.",
+                    "The model provider returned an empty, truncated, or invalid JSON response.",
                     502,
                 ) from exc
         finally:

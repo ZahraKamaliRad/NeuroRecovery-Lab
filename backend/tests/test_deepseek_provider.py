@@ -94,6 +94,29 @@ class TestDeepSeekProvider(unittest.TestCase):
                 DeepSeekProvider(client=client).complete_json(system_prompt="s", user_prompt="u")
         self.assertEqual(invalid.exception.code, "DEEPSEEK_INVALID_RESPONSE")
 
+    def test_responses_omits_reasoning_when_provider_does_not_require_it(self):
+        captured = {}
+
+        def handler(request):
+            captured.update(json.loads(request.content))
+            return httpx.Response(200, json={
+                "status": "completed",
+                "output": [{"type": "message", "content": [{"type": "output_text", "text": '{"ok": true}'}]}],
+            })
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client, patch.multiple(
+            settings,
+            DEEPSEEK_API_KEY="test-key",
+            DEEPSEEK_API_STYLE="responses",
+            DEEPSEEK_ENDPOINT="https://provider.example/v1",
+            DEEPSEEK_MODEL="example-model",
+            DEEPSEEK_REASONING_EFFORT="",
+        ):
+            result = DeepSeekProvider(client=client).complete_json(system_prompt="s", user_prompt="u")
+
+        self.assertEqual(result, {"ok": True})
+        self.assertNotIn("reasoning", captured)
+
     def test_retries_rate_limit_then_succeeds(self):
         calls = {"count": 0}
 
